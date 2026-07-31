@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport — Availability</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF6A1F;
+    --orange-dark:#E85A0C;
+    --orange-soft:#3A2416;
+    --ink:#0D0D12;
+    --panel:#17171D;
+    --panel-2:#1F1F27;
+    --line:#2B2B34;
+    --cream:#F7F1E8;
+    --muted:#9A96A8;
+    --green:#0E9F6E;
+    --green-soft:#0E9F6E22;
+    --amber:#E8A93B;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:#0A0A0D;
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    min-height:100vh;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:32px 16px;
+  }
+  .stage{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .stage-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:#9A96A8;
+  }
+
+  .phone-shell{
+    position:relative; padding:3px; border-radius:54px;
+    background:linear-gradient(155deg,#3a3a42,#0a0a0d 40%,#0a0a0d 60%,#3a3a42);
+    box-shadow:0 50px 90px -20px rgba(0,0,0,.75), 0 10px 30px -10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .side-btn{ position:absolute; background:linear-gradient(90deg,#1c1c22,#08080a); box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); }
+  .btn-mute{ left:-3px; top:118px; width:4px; height:26px; border-radius:2px 0 0 2px; }
+  .btn-vol-up{ left:-3px; top:168px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-vol-down{ left:-3px; top:224px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-power{ right:-3px; top:190px; width:4px; height:64px; border-radius:0 2px 2px 0; background:linear-gradient(90deg,#08080a,var(--orange-dark) 140%); }
+
+  .phone{
+    width:390px; height:844px; background:var(--ink);
+    border-radius:52px; border:2px solid #000;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.04), inset 0 0 14px rgba(0,0,0,.5);
+    position:relative; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:96px; height:28px; background:#000; border-radius:20px; z-index:50;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .notch:after{
+    content:""; position:absolute; top:50%; right:14px; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%; background:#151a2e;
+    box-shadow:0 0 0 1.5px rgba(120,150,255,.25);
+  }
+  .status-bar{
+    height:48px; display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 26px 8px; font-weight:600; font-size:14px; color:var(--cream); flex-shrink:0;
+  }
+
+  .util-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:2px 20px 10px; flex-shrink:0;
+  }
+  .util-btn{
+    width:36px; height:36px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .util-title{ font-family:'Baloo 2'; font-weight:700; font-size:16px; color:var(--cream); }
+
+  .content{ flex:1; overflow-y:auto; padding:6px 20px 30px; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  /* ---- top status card ---- */
+  .avail-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px;
+    padding:22px 18px; text-align:center; margin-bottom:22px;
+  }
+  .avail-status-dot{
+    width:9px; height:9px; border-radius:50%; background:var(--green);
+    display:inline-block; margin-right:6px; box-shadow:0 0 0 4px var(--green-soft);
+  }
+  .avail-eyebrow{ font-size:10.5px; letter-spacing:.12em; color:var(--muted); font-weight:700; }
+  .avail-headline{ font-family:'Baloo 2'; font-weight:700; font-size:19px; margin:12px 0 5px; color:var(--cream); }
+  .avail-sub{ font-size:12px; color:var(--muted); margin-bottom:18px; line-height:1.45; padding:0 6px;}
+  .yn-toggle{ display:flex; background:var(--panel-2); border-radius:16px; padding:5px; width:210px; margin:0 auto; }
+  .yn-opt{ flex:1; text-align:center; padding:11px 0; border-radius:12px; font-weight:700; font-size:13.5px; color:var(--muted); cursor:pointer; }
+  .yn-opt.active.yes{ background:var(--green); color:#08130E; }
+  .yn-opt.active.no{ background:var(--panel); color:var(--cream); border:1px solid var(--line); }
+
+  /* ---- sections ---- */
+  .section-block{ margin-bottom:24px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .section-title{ font-family:'Baloo 2'; font-weight:700; font-size:15.5px; color:var(--cream); }
+  .section-hint{ font-size:11px; color:var(--muted); }
+
+  /* ---- schedule grid ---- */
+  .grid-wrap{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 12px; }
+  .grid-days{ display:grid; grid-template-columns:64px repeat(7,1fr); gap:5px; margin-bottom:6px; }
+  .grid-days .sp{}
+  .day-hd{ text-align:center; font-size:10.5px; font-weight:700; color:var(--muted); padding-bottom:4px; }
+  .day-hd.we{ color:var(--orange); }
+  .grid-row{ display:grid; grid-template-columns:64px repeat(7,1fr); gap:5px; margin-bottom:5px; }
+  .grid-row:last-child{ margin-bottom:0; }
+  .shift-label{ font-size:10.5px; color:var(--muted); display:flex; flex-direction:column; justify-content:center; line-height:1.25; }
+  .shift-label b{ color:var(--cream); font-size:11px; font-weight:700; }
+  .cell{
+    aspect-ratio:1; border-radius:8px; background:var(--panel-2);
+    border:1px solid var(--line); cursor:pointer;
+  }
+  .cell.on{ background:var(--orange); border-color:var(--orange); }
+
+  /* ---- shift preference chips ---- */
+  .chip-wrap{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pref-chip{
+    padding:9px 14px; border-radius:999px; border:1px solid var(--line);
+    background:var(--panel); font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer;
+  }
+  .pref-chip.on{ background:var(--orange); border-color:var(--orange); color:#fff; }
+
+  /* ---- stepper / detail rows ---- */
+  .detail-card{ background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .detail-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 16px; border-bottom:1px solid var(--line);
+  }
+  .detail-row:last-child{ border-bottom:none; }
+  .detail-label{ font-size:13px; color:var(--muted); }
+  .stepper{ display:flex; align-items:center; gap:12px; }
+  .step-btn{
+    width:26px; height:26px; border-radius:8px; background:var(--panel-2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--cream); font-size:14px; font-weight:700;
+  }
+  .step-val{ font-size:13.5px; font-weight:700; color:var(--cream); min-width:60px; text-align:center; }
+  .detail-val{ font-size:13px; font-weight:700; color:var(--cream); }
+  .detail-val-row{ display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .chev{ color:var(--muted); font-size:14px; }
+
+  .switch{
+    width:42px; height:24px; border-radius:99px; background:var(--panel-2);
+    border:1px solid var(--line); position:relative; cursor:pointer; flex-shrink:0;
+    transition:.2s;
+  }
+  .switch .knob{
+    position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%;
+    background:var(--muted); transition:.2s;
+  }
+  .switch.on{ background:var(--orange); border-color:var(--orange); }
+  .switch.on .knob{ left:20px; background:#fff; }
+
+  /* ---- bottom action bar ---- */
+  .action-bar{
+    position:absolute; bottom:0; left:0; right:0;
+    padding:14px 20px 26px;
+    background:linear-gradient(180deg, rgba(13,13,18,0) 0%, var(--ink) 32%);
+    z-index:40;
+  }
+  .btn-save{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--orange); color:#fff; border:none; border-radius:14px;
+    padding:15px 0; font-weight:700; font-size:14.5px; cursor:pointer;
+  }
+
+  .home-ind{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:120px; height:4px; border-radius:99px; background:#fff; opacity:.5; z-index:60; }
+
+  @media (max-width:430px){
+    body{ padding:0; }
+    .phone-shell{ padding:0; border-radius:0; box-shadow:none; background:none; }
+    .side-btn{ display:none; }
+    .phone{ width:100vw; height:100vh; border-radius:0; border:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-label">getpassport.ai — availability</div>
+
+  <div class="phone-shell">
+    <div class="side-btn btn-mute"></div>
+    <div class="side-btn btn-vol-up"></div>
+    <div class="side-btn btn-vol-down"></div>
+    <div class="side-btn btn-power"></div>
+
+    <div class="phone">
+      <div class="notch"></div>
+
+      <div class="status-bar">
+        <span>9:41</span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="0.5" fill="#F7F1E8"/><rect x="5" y="4.5" width="3" height="7.5" rx="0.5" fill="#F7F1E8"/><rect x="10" y="2" width="3" height="10" rx="0.5" fill="#F7F1E8"/><rect x="15" y="0" width="3" height="12" rx="0.5" fill="#F7F1E8"/></svg>
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="2.5" stroke="#F7F1E8" opacity=".6"/><rect x="2" y="2" width="14" height="8" rx="1.3" fill="#F7F1E8"/><rect x="20.5" y="4" width="1.5" height="4" rx="0.7" fill="#F7F1E8" opacity=".6"/></svg>
+        </div>
+      </div>
+
+      <div class="util-bar">
+        <div class="util-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#F7F1E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="util-title">Availability</div>
+        <div class="util-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#F7F1E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <div class="avail-card">
+          <div class="avail-eyebrow"><span class="avail-status-dot" id="availDot"></span>LIVE ON YOUR PASSPORT</div>
+          <div class="avail-headline" id="availHeadline">You're available now</div>
+          <div class="avail-sub" id="availSub">Employers searching nearby can see you're ready to work and reach out directly.</div>
+          <div class="yn-toggle">
+            <div class="yn-opt active yes" id="optYes" onclick="setAvail(true)">Yes, I'm available</div>
+            <div class="yn-opt" id="optNo" onclick="setAvail(false)">No</div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div class="section-title">Weekly schedule</div>
+            <div class="section-hint">Tap to toggle</div>
+          </div>
+          <div class="grid-wrap">
+            <div class="grid-days">
+              <div class="sp"></div>
+              <div class="day-hd">M</div>
+              <div class="day-hd">T</div>
+              <div class="day-hd">W</div>
+              <div class="day-hd">T</div>
+              <div class="day-hd">F</div>
+              <div class="day-hd we">S</div>
+              <div class="day-hd we">S</div>
+            </div>
+
+            <div class="grid-row" data-shift="morning">
+              <div class="shift-label"><b>Morning</b>6a–12p</div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+            </div>
+
+            <div class="grid-row" data-shift="afternoon">
+              <div class="shift-label"><b>Afternoon</b>12p–5p</div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+            </div>
+
+            <div class="grid-row" data-shift="evening">
+              <div class="shift-label"><b>Evening</b>5p–10p</div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+            </div>
+
+            <div class="grid-row" data-shift="overnight">
+              <div class="shift-label"><b>Overnight</b>10p–6a</div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell on" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+              <div class="cell" onclick="toggleCell(this)"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div class="section-title">Shift preference</div>
+          </div>
+          <div class="chip-wrap">
+            <div class="pref-chip" onclick="togglePref(this)">Morning</div>
+            <div class="pref-chip" onclick="togglePref(this)">Afternoon</div>
+            <div class="pref-chip on" onclick="togglePref(this)">Evening</div>
+            <div class="pref-chip on" onclick="togglePref(this)">Overnight</div>
+            <div class="pref-chip" onclick="togglePref(this)">Weekends only</div>
+          </div>
+        </div>
+
+        <div class="section-block" style="margin-bottom:100px;">
+          <div class="section-head">
+            <div class="section-title">Details</div>
+          </div>
+          <div class="detail-card">
+            <div class="detail-row">
+              <div class="detail-label">Hours per week</div>
+              <div class="stepper">
+                <div class="step-btn" onclick="stepHours(-5)">−</div>
+                <div class="step-val" id="hoursVal">30–40</div>
+                <div class="step-btn" onclick="stepHours(5)">+</div>
+              </div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Can start</div>
+              <div class="detail-val-row">
+                <div class="detail-val">Immediately</div>
+                <div class="chev">›</div>
+              </div>
+            </div>
+            <div class="detail-row">
+              <div class="detail-label">Max commute</div>
+              <div class="detail-val-row">
+                <div class="detail-val">10 mi</div>
+                <div class="chev">›</div>
+              </div>
+            </div>
+            <div class="detail-row">
+              <div>
+                <div class="detail-label" style="color:var(--cream); font-weight:600;">Notify me on matching jobs</div>
+                <div class="detail-label" style="font-size:11px; margin-top:2px;">Get an alert when a job fits your schedule</div>
+              </div>
+              <div class="switch on" id="notifySwitch" onclick="toggleSwitch(this)"><div class="knob"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="action-bar">
+        <button class="btn-save">Save availability</button>
+      </div>
+
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setAvail(isYes){
+    const yes = document.getElementById('optYes');
+    const no = document.getElementById('optNo');
+    const dot = document.getElementById('availDot');
+    const headline = document.getElementById('availHeadline');
+    const sub = document.getElementById('availSub');
+    if(isYes){
+      yes.classList.add('active','yes'); no.classList.remove('active','no');
+      dot.style.background = '#0E9F6E'; dot.style.boxShadow = '0 0 0 4px #0E9F6E22';
+      headline.textContent = "You're available now";
+      sub.textContent = "Employers searching nearby can see you're ready to work and reach out directly.";
+    } else {
+      no.classList.add('active','no'); yes.classList.remove('active','yes');
+      dot.style.background = '#9A96A8'; dot.style.boxShadow = '0 0 0 4px #9A96A822';
+      headline.textContent = "You're set to unavailable";
+      sub.textContent = "You won't appear in nearby searches until you switch this back on.";
+    }
+  }
+
+  function toggleCell(el){
+    el.classList.toggle('on');
+  }
+
+  function togglePref(el){
+    el.classList.toggle('on');
+  }
+
+  let hoursMin = 30, hoursMax = 40;
+  function stepHours(delta){
+    hoursMin = Math.max(0, hoursMin + delta);
+    hoursMax = Math.max(hoursMin + 5, hoursMax + delta);
+    document.getElementById('hoursVal').textContent = hoursMin + '–' + hoursMax;
+  }
+
+  function toggleSwitch(el){
+    el.classList.toggle('on');
+  }
+</script>
+
+</body>
+</html>

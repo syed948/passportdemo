@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport — Welcome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF6A1F;
+    --orange-dark:#E85A0C;
+    --orange-soft:#3A2416;
+    --ink:#0D0D12;
+    --panel:#17171D;
+    --panel-2:#1F1F27;
+    --line:#2B2B34;
+    --cream:#F7F1E8;
+    --muted:#9A96A8;
+    --green:#0E9F6E;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:#0A0A0D;
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    min-height:100vh;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:32px 16px;
+  }
+  .stage{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .stage-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:#9A96A8;
+  }
+
+  .phone-shell{
+    position:relative; padding:3px; border-radius:54px;
+    background:linear-gradient(155deg,#3a3a42,#0a0a0d 40%,#0a0a0d 60%,#3a3a42);
+    box-shadow:0 50px 90px -20px rgba(0,0,0,.75), 0 10px 30px -10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .side-btn{ position:absolute; background:linear-gradient(90deg,#1c1c22,#08080a); box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); }
+  .btn-mute{ left:-3px; top:118px; width:4px; height:26px; border-radius:2px 0 0 2px; }
+  .btn-vol-up{ left:-3px; top:168px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-vol-down{ left:-3px; top:224px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-power{ right:-3px; top:190px; width:4px; height:64px; border-radius:0 2px 2px 0; background:linear-gradient(90deg,#08080a,var(--orange-dark) 140%); }
+
+  .phone{
+    width:390px; height:844px;
+    background:
+      radial-gradient(circle at 50% 15%, rgba(255,106,31,.10), transparent 55%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.015) 0 2px, transparent 2px 30px),
+      var(--ink);
+    border-radius:52px; border:2px solid #000;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.04), inset 0 0 14px rgba(0,0,0,.5);
+    position:relative; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:96px; height:28px; background:#000; border-radius:20px; z-index:50;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .notch:after{
+    content:""; position:absolute; top:50%; right:14px; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%; background:#151a2e;
+    box-shadow:0 0 0 1.5px rgba(120,150,255,.25);
+  }
+  .status-bar{
+    height:48px; display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 26px 8px; font-weight:600; font-size:14px; color:var(--cream); flex-shrink:0;
+  }
+
+  .content{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+    padding:20px 28px 30px; text-align:center;
+  }
+
+  .brand-top{ display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:8px; }
+  .brand-word{ font-family:'Baloo 2'; font-weight:700; font-size:22px; color:var(--cream); }
+  .brand-word span{ color:var(--orange); }
+  .brand-tag{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.18em; color:var(--muted); }
+
+  /* ---- stamp badge ---- */
+  .stamp-wrap{ position:relative; width:200px; height:200px; margin:18px 0; }
+  .stamp-ring{
+    position:absolute; inset:0; border-radius:50%;
+    border:1.5px dashed rgba(255,106,31,.4);
+    animation:spin 40s linear infinite;
+  }
+  @keyframes spin{ from{ transform:rotate(0); } to{ transform:rotate(360deg); } }
+  .stamp-core{
+    position:absolute; inset:22px; border-radius:50%;
+    background:linear-gradient(150deg,#1c1c24,#0d0d12);
+    border:2px solid var(--orange);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 0 0 8px rgba(255,106,31,.06);
+  }
+  .stamp-check{
+    width:46px; height:46px; border-radius:50%; background:var(--orange);
+    display:flex; align-items:center; justify-content:center; margin-bottom:8px;
+  }
+  .stamp-label{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; color:var(--cream); font-weight:600; line-height:1.5; }
+
+  .headline-block{ margin-top:4px; }
+  .headline{ font-family:'Baloo 2'; font-weight:700; font-size:26px; line-height:1.15; color:var(--cream); }
+  .headline .hl{ color:var(--orange); }
+  .subhead{ font-size:13px; color:var(--muted); line-height:1.5; margin-top:12px; padding:0 6px; }
+
+  .bottom-block{ width:100%; }
+  .trust-row{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    margin-bottom:18px; font-size:11px; color:var(--muted);
+  }
+  .trust-avatars{ display:flex; }
+  .trust-avatars .a{
+    width:22px; height:22px; border-radius:50%; border:2px solid var(--ink);
+    background:linear-gradient(135deg,#FF9A5C,#E85A0C); margin-left:-7px;
+  }
+  .trust-avatars .a:first-child{ margin-left:0; }
+
+  .btn-primary{
+    width:100%; padding:16px 0; border:none; border-radius:14px;
+    background:var(--orange); color:#fff; font-weight:700; font-size:15px;
+    font-family:'Inter'; cursor:pointer; margin-bottom:12px;
+  }
+  .btn-secondary{
+    width:100%; padding:15px 0; border-radius:14px;
+    background:transparent; border:1px solid var(--line); color:var(--cream);
+    font-weight:700; font-size:14px; cursor:pointer;
+  }
+  .legal{ font-size:10px; color:var(--muted); margin-top:16px; line-height:1.5; }
+  .legal a{ color:var(--orange); text-decoration:none; }
+
+  .home-ind{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:120px; height:4px; border-radius:99px; background:#fff; opacity:.5; z-index:60; }
+
+  @media (max-width:430px){
+    body{ padding:0; }
+    .phone-shell{ padding:0; border-radius:0; box-shadow:none; background:none; }
+    .side-btn{ display:none; }
+    .phone{ width:100vw; height:100vh; border-radius:0; border:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-label">getpassport.ai — onboarding 1 of N · welcome</div>
+
+  <div class="phone-shell">
+    <div class="side-btn btn-mute"></div>
+    <div class="side-btn btn-vol-up"></div>
+    <div class="side-btn btn-vol-down"></div>
+    <div class="side-btn btn-power"></div>
+
+    <div class="phone">
+      <div class="notch"></div>
+
+      <div class="status-bar">
+        <span>9:41</span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="0.5" fill="#F7F1E8"/><rect x="5" y="4.5" width="3" height="7.5" rx="0.5" fill="#F7F1E8"/><rect x="10" y="2" width="3" height="10" rx="0.5" fill="#F7F1E8"/><rect x="15" y="0" width="3" height="12" rx="0.5" fill="#F7F1E8"/></svg>
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="2.5" stroke="#F7F1E8" opacity=".6"/><rect x="2" y="2" width="14" height="8" rx="1.3" fill="#F7F1E8"/><rect x="20.5" y="4" width="1.5" height="4" rx="0.7" fill="#F7F1E8" opacity=".6"/></svg>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <div class="brand-top">
+          <div class="brand-word">cleo<span>.</span></div>
+          <div class="brand-tag">THE WORK PASSPORT</div>
+        </div>
+
+        <div>
+          <div class="stamp-wrap">
+            <div class="stamp-ring"></div>
+            <div class="stamp-core">
+              <div class="stamp-check">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="stamp-label">VERIFIED WORKER<br>PASSPORT</div>
+            </div>
+          </div>
+
+          <div class="headline-block">
+            <div class="headline">Get verified <span class="hl">once.</span><br>Get hired <span class="hl">everywhere.</span></div>
+            <div class="subhead">Build one Passport with your identity, background check, and work history — then apply to jobs in minutes, not days.</div>
+          </div>
+        </div>
+
+        <div class="bottom-block">
+          <div class="trust-row">
+            <div class="trust-avatars">
+              <div class="a"></div><div class="a"></div><div class="a"></div>
+            </div>
+            Joined by workers at Sinai, Cafua & more
+          </div>
+          <button class="btn-primary" onclick="location.href='onboarding-phone.html'">Get started</button>
+          <button class="btn-secondary">I already have a Passport</button>
+          <div class="legal">By continuing you agree to Cleo's <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</div>
+        </div>
+
+      </div>
+
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

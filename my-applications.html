@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport — My Applications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF6A1F;
+    --orange-dark:#E85A0C;
+    --orange-soft:#3A2416;
+    --ink:#0D0D12;
+    --panel:#17171D;
+    --panel-2:#1F1F27;
+    --line:#2B2B34;
+    --cream:#F7F1E8;
+    --muted:#9A96A8;
+    --green:#0E9F6E;
+    --green-soft:#0E9F6E22;
+    --amber:#E8A93B;
+    --amber-soft:#E8A93B22;
+    --red:#E85D5D;
+    --red-soft:#E85D5D22;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:#0A0A0D;
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    min-height:100vh;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:32px 16px;
+  }
+  .stage{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .stage-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:#9A96A8;
+  }
+
+  .phone-shell{
+    position:relative; padding:3px; border-radius:54px;
+    background:linear-gradient(155deg,#3a3a42,#0a0a0d 40%,#0a0a0d 60%,#3a3a42);
+    box-shadow:0 50px 90px -20px rgba(0,0,0,.75), 0 10px 30px -10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .side-btn{ position:absolute; background:linear-gradient(90deg,#1c1c22,#08080a); box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); }
+  .btn-mute{ left:-3px; top:118px; width:4px; height:26px; border-radius:2px 0 0 2px; }
+  .btn-vol-up{ left:-3px; top:168px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-vol-down{ left:-3px; top:224px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-power{ right:-3px; top:190px; width:4px; height:64px; border-radius:0 2px 2px 0; background:linear-gradient(90deg,#08080a,var(--orange-dark) 140%); }
+
+  .phone{
+    width:390px; height:844px; background:var(--ink);
+    border-radius:52px; border:2px solid #000;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.04), inset 0 0 14px rgba(0,0,0,.5);
+    position:relative; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:96px; height:28px; background:#000; border-radius:20px; z-index:50;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .notch:after{
+    content:""; position:absolute; top:50%; right:14px; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%; background:#151a2e;
+    box-shadow:0 0 0 1.5px rgba(120,150,255,.25);
+  }
+  .status-bar{
+    height:48px; display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 26px 8px; font-weight:600; font-size:14px; color:var(--cream); flex-shrink:0;
+  }
+
+  .util-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:2px 20px 10px; flex-shrink:0;
+  }
+  .util-btn{
+    width:36px; height:36px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .util-title{ font-family:'Baloo 2'; font-weight:700; font-size:16px; color:var(--cream); }
+
+  .content{ flex:1; overflow-y:auto; padding:2px 20px 30px; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  /* ---- summary stat row ---- */
+  .stat-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+  .stat-card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:11px 6px; text-align:center; }
+  .stat-num{ font-family:'Baloo 2'; font-weight:700; font-size:17px; color:var(--orange); }
+  .stat-label{ font-size:9px; color:var(--muted); margin-top:2px; letter-spacing:.02em; }
+
+  /* ---- filter chips ---- */
+  .chips{ display:flex; gap:8px; overflow-x:auto; padding-bottom:16px; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex-shrink:0; padding:8px 14px; border-radius:999px; border:1px solid var(--line);
+    background:var(--panel); font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; white-space:nowrap;
+  }
+  .chip.on{ background:var(--orange); border-color:var(--orange); color:#fff; }
+
+  /* ---- application card ---- */
+  .app-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:14px 16px; margin-bottom:10px; cursor:pointer;
+  }
+  .app-top{ display:flex; gap:12px; align-items:flex-start; }
+  .app-ic{ width:38px; height:38px; border-radius:11px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .app-title{ font-family:'Baloo 2'; font-weight:600; font-size:14.5px; color:var(--cream); }
+  .app-employer{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .fit-pill{
+    margin-left:auto; text-align:center; background:var(--green-soft); color:var(--green);
+    border-radius:9px; padding:4px 8px; flex-shrink:0;
+  }
+  .fit-pill .num{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px; line-height:1; }
+  .fit-pill .lbl{ font-size:7px; font-weight:700; letter-spacing:.04em; }
+
+  .app-bottom{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
+  .app-date{ font-size:10.5px; color:var(--muted); }
+  .status-chip{ font-size:10px; font-weight:700; padding:4px 9px; border-radius:7px; }
+  .status-chip.applied{ background:var(--panel-2); color:var(--muted); }
+  .status-chip.reviewed{ background:var(--amber-soft); color:var(--amber); }
+  .status-chip.interview{ background:var(--amber-soft); color:var(--amber); }
+  .status-chip.offer{ background:var(--green-soft); color:var(--green); }
+  .status-chip.hired{ background:var(--green-soft); color:var(--green); }
+  .status-chip.declined{ background:var(--red-soft); color:var(--red); }
+
+  .mini-progress{ display:flex; gap:3px; margin-top:10px; }
+  .mini-seg{ flex:1; height:3px; border-radius:99px; background:var(--line); }
+  .mini-seg.done{ background:var(--orange); }
+  .mini-seg.done.green{ background:var(--green); }
+  .mini-seg.done.red{ background:var(--red); }
+
+  /* ---- modal ---- */
+  .modal-backdrop{
+    position:absolute; inset:0; background:rgba(0,0,0,.55);
+    z-index:90; opacity:0; pointer-events:none; transition:.2s;
+  }
+  .modal-backdrop.open{ opacity:1; pointer-events:auto; }
+  .modal-sheet{
+    position:absolute; left:0; right:0; bottom:0;
+    background:var(--panel); border-radius:24px 24px 0 0;
+    border:1px solid var(--line); border-bottom:none;
+    padding:10px 20px 26px;
+    transform:translateY(100%); transition:.25s ease;
+    z-index:91;
+  }
+  .modal-backdrop.open .modal-sheet{ transform:translateY(0); }
+  .modal-handle{ width:36px; height:4px; border-radius:99px; background:var(--line); margin:0 auto 16px; }
+  .modal-header{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .modal-icon{ width:42px; height:42px; border-radius:12px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .modal-title{ font-family:'Baloo 2'; font-weight:700; font-size:16px; color:var(--cream); }
+  .modal-sub{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+
+  .status-stepper{ background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:16px 12px 12px; margin-bottom:16px; }
+  .stepper-track{ display:flex; align-items:center; }
+  .step-node{ display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+  .step-circle{ width:18px; height:18px; border-radius:50%; background:var(--panel); border:2px solid var(--line); display:flex; align-items:center; justify-content:center; z-index:2; }
+  .step-node.done .step-circle{ background:var(--green); border-color:var(--green); }
+  .step-node.declined .step-circle{ background:var(--red); border-color:var(--red); }
+  .step-connector{ position:absolute; top:9px; left:50%; width:100%; height:2px; background:var(--line); z-index:1; }
+  .step-node.done .step-connector{ background:var(--green); }
+  .step-node:last-child .step-connector{ display:none; }
+  .step-label{ font-size:8.5px; font-weight:700; color:var(--muted); margin-top:6px; text-align:center; }
+  .step-node.done .step-label{ color:var(--cream); }
+
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-btn{
+    flex:1; padding:13px 0; border-radius:12px; text-align:center;
+    font-weight:700; font-size:13px; cursor:pointer; border:1px solid var(--line);
+  }
+  .modal-btn.primary{ background:var(--orange); border-color:var(--orange); color:#fff; }
+  .modal-btn.secondary{ background:var(--panel-2); color:var(--cream); }
+
+  .home-ind{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:120px; height:4px; border-radius:99px; background:#fff; opacity:.5; z-index:60; }
+
+  @media (max-width:430px){
+    body{ padding:0; }
+    .phone-shell{ padding:0; border-radius:0; box-shadow:none; background:none; }
+    .side-btn{ display:none; }
+    .phone{ width:100vw; height:100vh; border-radius:0; border:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-label">getpassport.ai — my applications</div>
+
+  <div class="phone-shell">
+    <div class="side-btn btn-mute"></div>
+    <div class="side-btn btn-vol-up"></div>
+    <div class="side-btn btn-vol-down"></div>
+    <div class="side-btn btn-power"></div>
+
+    <div class="phone">
+      <div class="notch"></div>
+
+      <div class="status-bar">
+        <span>9:41</span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="0.5" fill="#F7F1E8"/><rect x="5" y="4.5" width="3" height="7.5" rx="0.5" fill="#F7F1E8"/><rect x="10" y="2" width="3" height="10" rx="0.5" fill="#F7F1E8"/><rect x="15" y="0" width="3" height="12" rx="0.5" fill="#F7F1E8"/></svg>
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="2.5" stroke="#F7F1E8" opacity=".6"/><rect x="2" y="2" width="14" height="8" rx="1.3" fill="#F7F1E8"/><rect x="20.5" y="4" width="1.5" height="4" rx="0.7" fill="#F7F1E8" opacity=".6"/></svg>
+        </div>
+      </div>
+
+      <div class="util-bar">
+        <div class="util-btn" onclick="location.href='passport-app.html'">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#F7F1E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="util-title">My Applications</div>
+        <div style="width:36px;"></div>
+      </div>
+
+      <div class="content">
+
+        <div class="stat-row">
+          <div class="stat-card"><div class="stat-num">5</div><div class="stat-label">TOTAL</div></div>
+          <div class="stat-card"><div class="stat-num">2</div><div class="stat-label">ACTIVE</div></div>
+          <div class="stat-card"><div class="stat-num">1</div><div class="stat-label">HIRED</div></div>
+        </div>
+
+        <div class="chips">
+          <div class="chip on" onclick="filterChip(this)">All</div>
+          <div class="chip" onclick="filterChip(this)">Active</div>
+          <div class="chip" onclick="filterChip(this)">Interviews</div>
+          <div class="chip" onclick="filterChip(this)">Offers</div>
+          <div class="chip" onclick="filterChip(this)">Archived</div>
+        </div>
+
+        <div class="app-card" onclick="openApp('Overnight Security Officer','Sinai Residences · 1.4 mi','96','interview',2)">
+          <div class="app-top">
+            <div class="app-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#FF6A1F" stroke-width="1.7"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#FF6A1F" stroke-width="1.7"/></svg></div>
+            <div>
+              <div class="app-title">Overnight Security Officer</div>
+              <div class="app-employer">Sinai Residences · 1.4 mi</div>
+            </div>
+            <div class="fit-pill"><div class="num">96</div><div class="lbl">FIT</div></div>
+          </div>
+          <div class="mini-progress">
+            <div class="mini-seg done"></div><div class="mini-seg done"></div><div class="mini-seg done"></div><div class="mini-seg"></div>
+          </div>
+          <div class="app-bottom">
+            <div class="app-date">Applied Jul 28</div>
+            <div class="status-chip interview">Interview</div>
+          </div>
+        </div>
+
+        <div class="app-card" onclick="openApp('Warehouse Associate','Cafua Management · 2.1 mi','88','hired',4)">
+          <div class="app-top">
+            <div class="app-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#FF6A1F" stroke-width="1.7"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#FF6A1F" stroke-width="1.7"/></svg></div>
+            <div>
+              <div class="app-title">Warehouse Associate</div>
+              <div class="app-employer">Cafua Management · 2.1 mi</div>
+            </div>
+            <div class="fit-pill"><div class="num">88</div><div class="lbl">FIT</div></div>
+          </div>
+          <div class="mini-progress">
+            <div class="mini-seg done green"></div><div class="mini-seg done green"></div><div class="mini-seg done green"></div><div class="mini-seg done green"></div>
+          </div>
+          <div class="app-bottom">
+            <div class="app-date">Applied Jun 2</div>
+            <div class="status-chip hired">Hired</div>
+          </div>
+        </div>
+
+        <div class="app-card" onclick="openApp('Barista','Caffè Nero · 0.6 mi','91','reviewed',1)">
+          <div class="app-top">
+            <div class="app-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#FF6A1F" stroke-width="1.7"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#FF6A1F" stroke-width="1.7"/></svg></div>
+            <div>
+              <div class="app-title">Barista</div>
+              <div class="app-employer">Caffè Nero · 0.6 mi</div>
+            </div>
+            <div class="fit-pill"><div class="num">91</div><div class="lbl">FIT</div></div>
+          </div>
+          <div class="mini-progress">
+            <div class="mini-seg done"></div><div class="mini-seg"></div><div class="mini-seg"></div><div class="mini-seg"></div>
+          </div>
+          <div class="app-bottom">
+            <div class="app-date">Applied Jul 27</div>
+            <div class="status-chip reviewed">Reviewed</div>
+          </div>
+        </div>
+
+        <div class="app-card" onclick="openApp('Stock Clerk','Star Market · 3.2 mi','79','applied',0)">
+          <div class="app-top">
+            <div class="app-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#FF6A1F" stroke-width="1.7"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#FF6A1F" stroke-width="1.7"/></svg></div>
+            <div>
+              <div class="app-title">Stock Clerk</div>
+              <div class="app-employer">Star Market · 3.2 mi</div>
+            </div>
+            <div class="fit-pill"><div class="num">79</div><div class="lbl">FIT</div></div>
+          </div>
+          <div class="mini-progress">
+            <div class="mini-seg done"></div><div class="mini-seg"></div><div class="mini-seg"></div><div class="mini-seg"></div>
+          </div>
+          <div class="app-bottom">
+            <div class="app-date">Applied Jul 29</div>
+            <div class="status-chip applied">Applied</div>
+          </div>
+        </div>
+
+        <div class="app-card" style="opacity:.6;" onclick="openApp('Retail Associate','Target · 4.0 mi','82','declined',2)">
+          <div class="app-top">
+            <div class="app-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#9A96A8" stroke-width="1.7"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#9A96A8" stroke-width="1.7"/></svg></div>
+            <div>
+              <div class="app-title">Retail Associate</div>
+              <div class="app-employer">Target · 4.0 mi</div>
+            </div>
+            <div class="fit-pill" style="background:var(--panel-2); color:var(--muted);"><div class="num">82</div><div class="lbl">FIT</div></div>
+          </div>
+          <div class="mini-progress">
+            <div class="mini-seg done red"></div><div class="mini-seg done red"></div><div class="mini-seg"></div><div class="mini-seg"></div>
+          </div>
+          <div class="app-bottom">
+            <div class="app-date">Applied May 14</div>
+            <div class="status-chip declined">Closed</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-backdrop" id="modal" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-sheet">
+          <div class="modal-handle"></div>
+          <div class="modal-header">
+            <div class="modal-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#FF6A1F" stroke-width="1.7"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#FF6A1F" stroke-width="1.7"/></svg>
+            </div>
+            <div>
+              <div class="modal-title" id="modalTitle">Job title</div>
+              <div class="modal-sub" id="modalSub">Employer · distance</div>
+            </div>
+          </div>
+          <div class="status-stepper">
+            <div class="stepper-track" id="modalStepper"></div>
+          </div>
+          <div class="modal-actions">
+            <div class="modal-btn secondary" onclick="closeModal()">Close</div>
+            <div class="modal-btn primary">Message employer</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function filterChip(el){
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+    el.classList.add('on');
+  }
+
+  const STEPS = {
+    applied:   { labels:['Applied','Reviewed','Interview','Offer'], stage:0, tone:'green' },
+    reviewed:  { labels:['Applied','Reviewed','Interview','Offer'], stage:1, tone:'green' },
+    interview: { labels:['Applied','Reviewed','Interview','Offer'], stage:2, tone:'green' },
+    offer:     { labels:['Applied','Reviewed','Interview','Offer'], stage:3, tone:'green' },
+    hired:     { labels:['Applied','Reviewed','Interview','Hired'], stage:4, tone:'green' },
+    declined:  { labels:['Applied','Reviewed','Closed',''], stage:2, tone:'red' }
+  };
+
+  function openApp(title, sub, fit, status, stageOverride){
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalSub').textContent = sub + ' · ' + fit + ' FIT';
+
+    const cfg = STEPS[status] || STEPS.applied;
+    const stage = stageOverride !== undefined ? stageOverride : cfg.stage;
+    const track = document.getElementById('modalStepper');
+    track.innerHTML = '';
+    cfg.labels.forEach((label, i) => {
+      if(!label) return;
+      const done = i <= stage;
+      const declinedNode = status === 'declined' && i === stage;
+      const node = document.createElement('div');
+      node.className = 'step-node' + (done ? ' done' : '') + (declinedNode ? ' declined' : '');
+      node.innerHTML = `
+        <div class="step-connector"></div>
+        <div class="step-circle">${done ? '<svg width="8" height="8" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#08130E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</div>
+        <div class="step-label">${label}</div>
+      `;
+      track.appendChild(node);
+    });
+
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal(){
+    document.getElementById('modal').classList.remove('open');
+  }
+  function closeModalOnBackdrop(evt){
+    if(evt.target.id === 'modal') closeModal();
+  }
+</script>
+
+</body>
+</html>

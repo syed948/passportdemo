@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shared Passport — Employer View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF6A1F;
+    --orange-dark:#E85A0C;
+    --orange-soft:#3A2416;
+    --ink:#0D0D12;
+    --panel:#17171D;
+    --panel-2:#1F1F27;
+    --line:#2B2B34;
+    --cream:#F7F1E8;
+    --muted:#9A96A8;
+    --green:#0E9F6E;
+    --green-soft:#0E9F6E22;
+    --amber:#E8A93B;
+    --amber-soft:#E8A93B22;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:#0A0A0D;
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    min-height:100vh;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:32px 16px;
+  }
+  .stage{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .stage-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:#9A96A8;
+  }
+
+  .phone-shell{
+    position:relative; padding:3px; border-radius:54px;
+    background:linear-gradient(155deg,#3a3a42,#0a0a0d 40%,#0a0a0d 60%,#3a3a42);
+    box-shadow:0 50px 90px -20px rgba(0,0,0,.75), 0 10px 30px -10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .side-btn{ position:absolute; background:linear-gradient(90deg,#1c1c22,#08080a); box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); }
+  .btn-mute{ left:-3px; top:118px; width:4px; height:26px; border-radius:2px 0 0 2px; }
+  .btn-vol-up{ left:-3px; top:168px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-vol-down{ left:-3px; top:224px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-power{ right:-3px; top:190px; width:4px; height:64px; border-radius:0 2px 2px 0; background:linear-gradient(90deg,#08080a,var(--orange-dark) 140%); }
+
+  .phone{
+    width:390px; height:844px; background:var(--ink);
+    border-radius:52px; border:2px solid #000;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.04), inset 0 0 14px rgba(0,0,0,.5);
+    position:relative; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:96px; height:28px; background:#000; border-radius:20px; z-index:50;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .notch:after{
+    content:""; position:absolute; top:50%; right:14px; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%; background:#151a2e;
+    box-shadow:0 0 0 1.5px rgba(120,150,255,.25);
+  }
+  .status-bar{
+    height:48px; display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 26px 8px; font-weight:600; font-size:14px; color:var(--cream); flex-shrink:0;
+  }
+
+  /* ---- shared-token banner ---- */
+  .token-banner{
+    margin:0 20px 0; padding:9px 14px; border-radius:12px;
+    background:var(--orange-soft); border:1px solid rgba(255,106,31,.35);
+    display:flex; align-items:center; gap:8px; flex-shrink:0;
+  }
+  .token-banner .ic{ flex-shrink:0; }
+  .token-banner-text{ font-size:11px; color:var(--cream); line-height:1.4; }
+  .token-banner-text b{ color:var(--orange); }
+
+  .util-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 20px 8px; flex-shrink:0;
+  }
+  .util-left{ display:flex; align-items:center; gap:8px; }
+  .brand-mark{
+    width:22px; height:22px; border-radius:6px; background:var(--orange);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2'; font-weight:800; font-size:12px; color:#fff;
+  }
+  .util-brand-text{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:.05em;}
+  .util-btn{
+    width:32px; height:32px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+
+  .content{ flex:1; overflow-y:auto; padding:8px 20px 30px; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  /* ---- candidate summary card ---- */
+  .cand-card{
+    background:linear-gradient(160deg,#1B1B22,#101014);
+    border:1px solid var(--line); border-radius:20px; padding:20px; margin-bottom:16px;
+    position:relative; overflow:hidden;
+  }
+  .cand-card:before{
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(115deg, rgba(255,106,31,.05) 0 2px, transparent 2px 26px);
+  }
+  .cand-top{ display:flex; gap:12px; align-items:center; position:relative; }
+  .cand-av{
+    width:58px; height:58px; border-radius:16px;
+    background:linear-gradient(135deg,#FF9A5C,#E85A0C);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2'; font-weight:700; font-size:21px; color:#fff; flex-shrink:0;
+  }
+  .cand-name{ font-family:'Baloo 2'; font-weight:700; font-size:19px; color:var(--cream); }
+  .cand-role{ font-size:12px; color:var(--muted); margin-top:1px; }
+  .fit-pill{
+    margin-left:auto; text-align:center; background:var(--green-soft); color:var(--green);
+    border-radius:12px; padding:6px 10px; flex-shrink:0;
+  }
+  .fit-pill .num{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:15px; line-height:1; }
+  .fit-pill .lbl{ font-size:8px; font-weight:700; letter-spacing:.06em; margin-top:2px; }
+  .badge-row{ display:flex; gap:6px; margin-top:14px; position:relative; flex-wrap:wrap; }
+  .vbadge{
+    display:flex; align-items:center; gap:5px;
+    background:var(--green-soft); color:var(--green);
+    font-size:10.5px; font-weight:700; padding:5px 9px; border-radius:8px;
+  }
+  .liability-note{
+    margin-top:14px; padding-top:12px; border-top:1px solid var(--line); position:relative;
+    font-size:10.5px; color:var(--muted); line-height:1.5;
+  }
+  .liability-note b{ color:var(--cream); }
+
+  .job-context{
+    display:flex; align-items:center; gap:10px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; margin-bottom:16px;
+  }
+  .job-context-ic{ width:32px; height:32px; border-radius:9px; background:var(--orange-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .job-context-label{ font-size:9.5px; font-weight:700; letter-spacing:.06em; color:var(--muted); }
+  .job-context-title{ font-size:13px; font-weight:700; color:var(--cream); margin-top:1px; }
+  .job-context-meta{ margin-left:auto; font-size:10.5px; color:var(--muted); text-align:right; flex-shrink:0; }
+
+  .status-stepper{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 14px 14px; }
+  .stepper-track{ display:flex; align-items:center; }
+  .step-node{ display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+  .step-circle{
+    width:22px; height:22px; border-radius:50%; background:var(--panel-2); border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center; z-index:2;
+  }
+  .step-node.done .step-circle{ background:var(--green); border-color:var(--green); }
+  .step-node.current .step-circle{ background:var(--orange); border-color:var(--orange); box-shadow:0 0 0 4px var(--orange-soft); }
+  .step-connector{
+    position:absolute; top:11px; left:50%; width:100%; height:2px; background:var(--line); z-index:1;
+  }
+  .step-node.done .step-connector{ background:var(--green); }
+  .step-node:last-child .step-connector{ display:none; }
+  .step-label{ font-size:9.5px; font-weight:700; color:var(--muted); margin-top:8px; text-align:center; }
+  .step-node.done .step-label, .step-node.current .step-label{ color:var(--cream); }
+  .step-date{ font-size:8.5px; color:var(--muted); margin-top:1px; }
+
+  /* ---- sections ---- */
+  .section-block{ margin-bottom:20px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .section-title{ font-family:'Baloo 2'; font-weight:700; font-size:15px; color:var(--cream); }
+  .section-hint{ font-size:10.5px; color:var(--muted); }
+
+  /* ---- track record stat row ---- */
+  .stat-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .stat-card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 6px; text-align:center; }
+  .stat-num{ font-family:'Baloo 2'; font-weight:700; font-size:17px; color:var(--orange); }
+  .stat-label{ font-size:9px; color:var(--muted); margin-top:2px; letter-spacing:.02em; }
+
+  /* ---- availability summary ---- */
+  .avail-summary{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px;
+  }
+  .avail-summary-top{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .avail-dot{ width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 0 3px var(--green-soft); }
+  .avail-summary-title{ font-weight:700; font-size:13.5px; color:var(--cream); }
+  .avail-mini-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:10px; }
+  .avail-mini-day{ text-align:center; }
+  .avail-mini-day .l{ font-size:9px; color:var(--muted); font-weight:700; margin-bottom:3px; }
+  .avail-mini-day .b{ height:20px; border-radius:5px; background:var(--panel-2); }
+  .avail-mini-day .b.on{ background:var(--orange); }
+  .avail-facts{ display:flex; flex-wrap:wrap; gap:6px; }
+  .avail-fact{ font-size:10.5px; font-weight:600; color:var(--cream); background:var(--panel-2); border:1px solid var(--line); padding:5px 9px; border-radius:8px; }
+
+  /* ---- work history ---- */
+  .timeline{ position:relative; padding-left:18px; }
+  .timeline:before{ content:""; position:absolute; left:5px; top:6px; bottom:6px; width:1.5px; background:var(--line); }
+  .tl-item{ position:relative; padding-bottom:16px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-dot{ position:absolute; left:-18px; top:3px; width:11px; height:11px; border-radius:50%; background:var(--panel); border:2px solid var(--orange); }
+  .tl-item.current .tl-dot{ background:var(--orange); }
+  .tl-role{ font-weight:700; font-size:13.5px; color:var(--cream); }
+  .tl-meta{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+
+  /* ---- skills ---- */
+  .skills-wrap{ display:flex; flex-wrap:wrap; gap:8px; }
+  .skill-pill{
+    display:flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600; color:var(--cream);
+    background:var(--panel); border:1px solid var(--line); padding:7px 11px; border-radius:999px;
+  }
+  .skill-pill .sv{ color:var(--green); font-size:10px; }
+
+  /* ---- shared docs ---- */
+  .doc-row{
+    display:flex; align-items:center; gap:10px;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:11px 14px; margin-bottom:8px;
+  }
+  .doc-row:last-child{ margin-bottom:0; }
+  .doc-ic{ width:28px; height:28px; border-radius:8px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .doc-name{ font-size:12.5px; font-weight:600; color:var(--cream); flex:1; }
+  .doc-status{ font-size:10px; font-weight:700; color:var(--green); }
+
+  /* ---- bottom action bar ---- */
+  .action-bar{
+    position:absolute; bottom:0; left:0; right:0;
+    padding:12px 20px 24px;
+    background:linear-gradient(180deg, rgba(13,13,18,0) 0%, var(--ink) 32%);
+    display:flex; gap:8px; z-index:40;
+  }
+  .act-btn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:5px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:11px 0; cursor:pointer;
+  }
+  .act-btn.primary{ background:var(--orange); border-color:var(--orange); }
+  .act-btn .lbl{ font-size:10px; font-weight:700; color:var(--cream); }
+  .act-btn.primary .lbl{ color:#fff; }
+
+  .home-ind{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:120px; height:4px; border-radius:99px; background:#fff; opacity:.5; z-index:60; }
+
+  @media (max-width:430px){
+    body{ padding:0; }
+    .phone-shell{ padding:0; border-radius:0; box-shadow:none; background:none; }
+    .side-btn{ display:none; }
+    .phone{ width:100vw; height:100vh; border-radius:0; border:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-label">getpassport.ai — employer shared view (share token)</div>
+
+  <div class="phone-shell">
+    <div class="side-btn btn-mute"></div>
+    <div class="side-btn btn-vol-up"></div>
+    <div class="side-btn btn-vol-down"></div>
+    <div class="side-btn btn-power"></div>
+
+    <div class="phone">
+      <div class="notch"></div>
+
+      <div class="status-bar">
+        <span>9:41</span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="0.5" fill="#F7F1E8"/><rect x="5" y="4.5" width="3" height="7.5" rx="0.5" fill="#F7F1E8"/><rect x="10" y="2" width="3" height="10" rx="0.5" fill="#F7F1E8"/><rect x="15" y="0" width="3" height="12" rx="0.5" fill="#F7F1E8"/></svg>
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="2.5" stroke="#F7F1E8" opacity=".6"/><rect x="2" y="2" width="14" height="8" rx="1.3" fill="#F7F1E8"/><rect x="20.5" y="4" width="1.5" height="4" rx="0.7" fill="#F7F1E8" opacity=".6"/></svg>
+        </div>
+      </div>
+
+      <div class="util-bar">
+        <div class="util-left">
+          <div class="brand-mark">c</div>
+          <div class="util-brand-text">SHARED VIA CLEO</div>
+        </div>
+        <div class="util-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="#F7F1E8" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="token-banner">
+        <div class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" stroke="#FF6A1F" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#FF6A1F" stroke-width="1.7"/></svg></div>
+        <div class="token-banner-text"><b>Read-only shared Passport</b> · Sent by Sarah Jones · Expires in 6 days</div>
+      </div>
+
+      <div class="content">
+
+        <div class="job-context">
+          <div class="job-context-ic">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#FF6A1F" stroke-width="1.7"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#FF6A1F" stroke-width="1.7"/></svg>
+          </div>
+          <div>
+            <div class="job-context-label">APPLYING FOR</div>
+            <div class="job-context-title">Warehouse Associate</div>
+          </div>
+          <div class="job-context-meta">Cafua Management<br>Applied 2 days ago</div>
+        </div>
+
+        <div class="cand-card">
+          <div class="cand-top">
+            <div class="cand-av">SJ</div>
+            <div>
+              <div class="cand-name">Sarah Jones</div>
+              <div class="cand-role">Warehouse · Retail · Boston, MA</div>
+            </div>
+            <div class="fit-pill">
+              <div class="num">88</div>
+              <div class="lbl">FIT</div>
+            </div>
+          </div>
+          <div class="badge-row">
+            <div class="vbadge">✓ Identity</div>
+            <div class="vbadge">✓ Background</div>
+            <div class="vbadge">✓ I-9 / E-Verify</div>
+          </div>
+          <div class="liability-note">
+            Verified through Cleo using the <b>same chain of custody</b> as if you ran it yourself. FCRA-compliant — no re-screening needed to move forward.
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div class="section-title">Application status</div>
+          </div>
+          <div class="status-stepper">
+            <div class="stepper-track">
+              <div class="step-node done">
+                <div class="step-connector"></div>
+                <div class="step-circle"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#08130E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="step-label">Applied</div>
+                <div class="step-date">Jul 28</div>
+              </div>
+              <div class="step-node current">
+                <div class="step-connector"></div>
+                <div class="step-circle"></div>
+                <div class="step-label">Reviewed</div>
+                <div class="step-date">Today</div>
+              </div>
+              <div class="step-node">
+                <div class="step-connector"></div>
+                <div class="step-circle"></div>
+                <div class="step-label">Interview</div>
+                <div class="step-date">—</div>
+              </div>
+              <div class="step-node">
+                <div class="step-connector"></div>
+                <div class="step-circle"></div>
+                <div class="step-label">Offer</div>
+                <div class="step-date">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div class="section-title">Track record on Cleo</div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">PLACEMENTS</div></div>
+            <div class="stat-card"><div class="stat-num">0</div><div class="stat-label">NO-SHOWS</div></div>
+            <div class="stat-card"><div class="stat-num">8 mo</div><div class="stat-label">AVG TENURE</div></div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div class="section-title">Availability</div>
+          </div>
+          <div class="avail-summary">
+            <div class="avail-summary-top">
+              <div class="avail-dot"></div>
+              <div class="avail-summary-title">Available now</div>
+            </div>
+            <div class="avail-mini-grid">
+              <div class="avail-mini-day"><div class="l">M</div><div class="b on"></div></div>
+              <div class="avail-mini-day"><div class="l">T</div><div class="b on"></div></div>
+              <div class="avail-mini-day"><div class="l">W</div><div class="b"></div></div>
+              <div class="avail-mini-day"><div class="l">T</div><div class="b on"></div></div>
+              <div class="avail-mini-day"><div class="l">F</div><div class="b on"></div></div>
+              <div class="avail-mini-day"><div class="l">S</div><div class="b on"></div></div>
+              <div class="avail-mini-day"><div class="l">S</div><div class="b"></div></div>
+            </div>
+            <div class="avail-facts">
+              <div class="avail-fact">Evenings & overnights</div>
+              <div class="avail-fact">30–40 hrs/wk</div>
+              <div class="avail-fact">Can start immediately</div>
+              <div class="avail-fact">10 mi commute</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div class="section-title">Work history</div>
+          </div>
+          <div class="timeline">
+            <div class="tl-item current">
+              <div class="tl-dot"></div>
+              <div class="tl-role">Warehouse Associate</div>
+              <div class="tl-meta">Cafua Management · Jan 2025 – Present</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-role">Retail Associate</div>
+              <div class="tl-meta">Target · Jun 2023 – Dec 2024</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-role">Stock Clerk</div>
+              <div class="tl-meta">Star Market · Mar 2022 – May 2023</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div class="section-title">Skills & certifications</div>
+          </div>
+          <div class="skills-wrap">
+            <div class="skill-pill"><span class="sv">✓</span>Forklift certified</div>
+            <div class="skill-pill"><span class="sv">✓</span>Inventory management</div>
+            <div class="skill-pill"><span class="sv">✓</span>OSHA 10</div>
+            <div class="skill-pill"><span class="sv">✓</span>POS systems</div>
+          </div>
+        </div>
+
+        <div class="section-block" style="margin-bottom:96px;">
+          <div class="section-head">
+            <div class="section-title">Shared documents</div>
+            <div class="section-hint">5 of 13</div>
+          </div>
+          <div class="doc-row">
+            <div class="doc-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+            <div class="doc-name">Driver's License</div>
+            <div class="doc-status">✓ Verified</div>
+          </div>
+          <div class="doc-row">
+            <div class="doc-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+            <div class="doc-name">I-9 Form</div>
+            <div class="doc-status">✓ Verified</div>
+          </div>
+          <div class="doc-row">
+            <div class="doc-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+            <div class="doc-name">E-Verify Confirmation</div>
+            <div class="doc-status">✓ Verified</div>
+          </div>
+          <div class="doc-row">
+            <div class="doc-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="5" stroke="#9A96A8" stroke-width="1.6"/><path d="M9 13.5 7 21l5-2 5 2-2-7.5" stroke="#9A96A8" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+            <div class="doc-name">Forklift Certification</div>
+            <div class="doc-status">✓ Verified</div>
+          </div>
+          <div class="doc-row">
+            <div class="doc-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="5" stroke="#9A96A8" stroke-width="1.6"/><path d="M9 13.5 7 21l5-2 5 2-2-7.5" stroke="#9A96A8" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+            <div class="doc-name">OSHA 10 Card</div>
+            <div class="doc-status">✓ Verified</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="action-bar">
+        <div class="act-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L4 20l1-4.6A8.5 8.5 0 1 1 21 11.5Z" stroke="#F7F1E8" stroke-width="1.7"/></svg>
+          <div class="lbl">Message</div>
+        </div>
+        <div class="act-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="#F7F1E8" stroke-width="1.7"/><path d="M8 3v4M16 3v4M3 10h18" stroke="#F7F1E8" stroke-width="1.7"/></svg>
+          <div class="lbl">Schedule</div>
+        </div>
+        <div class="act-btn primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="lbl">Extend offer</div>
+        </div>
+      </div>
+
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

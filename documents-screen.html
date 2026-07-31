@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport — Documents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF6A1F;
+    --orange-dark:#E85A0C;
+    --orange-soft:#3A2416;
+    --ink:#0D0D12;
+    --panel:#17171D;
+    --panel-2:#1F1F27;
+    --line:#2B2B34;
+    --cream:#F7F1E8;
+    --muted:#9A96A8;
+    --green:#0E9F6E;
+    --green-soft:#0E9F6E22;
+    --amber:#E8A93B;
+    --amber-soft:#E8A93B22;
+    --red:#E85D5D;
+    --red-soft:#E85D5D22;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:#0A0A0D;
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    min-height:100vh;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:32px 16px;
+  }
+  .stage{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .stage-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:#9A96A8;
+  }
+
+  .phone-shell{
+    position:relative; padding:3px; border-radius:54px;
+    background:linear-gradient(155deg,#3a3a42,#0a0a0d 40%,#0a0a0d 60%,#3a3a42);
+    box-shadow:0 50px 90px -20px rgba(0,0,0,.75), 0 10px 30px -10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .side-btn{ position:absolute; background:linear-gradient(90deg,#1c1c22,#08080a); box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); }
+  .btn-mute{ left:-3px; top:118px; width:4px; height:26px; border-radius:2px 0 0 2px; }
+  .btn-vol-up{ left:-3px; top:168px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-vol-down{ left:-3px; top:224px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-power{ right:-3px; top:190px; width:4px; height:64px; border-radius:0 2px 2px 0; background:linear-gradient(90deg,#08080a,var(--orange-dark) 140%); }
+
+  .phone{
+    width:390px; height:844px; background:var(--ink);
+    border-radius:52px; border:2px solid #000;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.04), inset 0 0 14px rgba(0,0,0,.5);
+    position:relative; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:96px; height:28px; background:#000; border-radius:20px; z-index:50;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .notch:after{
+    content:""; position:absolute; top:50%; right:14px; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%; background:#151a2e;
+    box-shadow:0 0 0 1.5px rgba(120,150,255,.25);
+  }
+  .status-bar{
+    height:48px; display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 26px 8px; font-weight:600; font-size:14px; color:var(--cream); flex-shrink:0;
+  }
+
+  .util-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:2px 20px 10px; flex-shrink:0;
+  }
+  .util-btn{
+    width:36px; height:36px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .util-title{ font-family:'Baloo 2'; font-weight:700; font-size:16px; color:var(--cream); }
+
+  .content{ flex:1; overflow-y:auto; padding:6px 20px 30px; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  .page-sub{ font-size:12.5px; color:var(--muted); margin:2px 0 18px; }
+
+  /* ---- summary strip ---- */
+  .sum-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:20px; }
+  .sum-card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 6px; text-align:center; }
+  .sum-num{ font-family:'Baloo 2'; font-weight:700; font-size:18px; }
+  .sum-num.ok{ color:var(--green); }
+  .sum-num.warn{ color:var(--amber); }
+  .sum-num.all{ color:var(--orange); }
+  .sum-label{ font-size:9.5px; color:var(--muted); margin-top:2px; letter-spacing:.02em; }
+
+  /* ---- alert banner ---- */
+  .alert{
+    display:flex; gap:10px; align-items:flex-start;
+    background:var(--red-soft); border:1px solid rgba(232,93,93,.35);
+    border-radius:14px; padding:12px 14px; margin-bottom:20px;
+  }
+  .alert-ic{ flex-shrink:0; margin-top:1px; }
+  .alert-title{ font-size:12.5px; font-weight:700; color:var(--red); }
+  .alert-sub{ font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.4; }
+
+  /* ---- folder sections ---- */
+  .folder-block{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    margin-bottom:12px; overflow:hidden;
+  }
+  .folder-header{
+    display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer;
+  }
+  .folder-ic{ width:36px; height:36px; border-radius:10px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .folder-header-body{ flex:1; }
+  .folder-name{ font-weight:700; font-size:14px; color:var(--cream); }
+  .folder-meta{ font-size:11.5px; color:var(--muted); margin-top:1px; }
+  .status-chip{ font-size:10px; font-weight:700; padding:4px 8px; border-radius:7px; flex-shrink:0; }
+  .status-chip.verified{ background:var(--green-soft); color:var(--green); }
+  .status-chip.pending{ background:var(--amber-soft); color:var(--amber); }
+  .status-chip.action{ background:var(--red-soft); color:var(--red); }
+  .chev-down{ color:var(--muted); font-size:12px; transition:.2s; flex-shrink:0; }
+  .folder-block.open .chev-down{ transform:rotate(180deg); }
+
+  .file-list{ display:none; border-top:1px solid var(--line); }
+  .folder-block.open .file-list{ display:block; }
+  .file-row{
+    display:flex; align-items:center; gap:12px; padding:12px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .file-row:last-child{ border-bottom:none; }
+  .file-ic{ width:28px; height:28px; border-radius:8px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .file-name{ font-size:12.5px; font-weight:600; color:var(--cream); }
+  .file-meta{ font-size:10.5px; color:var(--muted); margin-top:1px; }
+  .file-body{ flex:1; min-width:0; }
+  .file-action{ font-size:11px; font-weight:700; color:var(--orange); cursor:pointer; flex-shrink:0; }
+
+  .file-share-btn{
+    width:28px; height:28px; border-radius:8px; flex-shrink:0;
+    background:var(--panel-2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .file-share-btn svg path, .file-share-btn svg circle{ stroke:var(--muted); }
+  .file-share-btn.selected{ background:var(--orange); border-color:var(--orange); }
+  .file-share-btn.selected svg path, .file-share-btn.selected svg circle{ stroke:#fff; }
+
+  .folder-add-btn{
+    width:26px; height:26px; border-radius:8px; flex-shrink:0;
+    background:var(--panel-2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+
+  .exp-tag{
+    font-size:9.5px; font-weight:700; padding:2px 6px; border-radius:6px; margin-top:3px;
+    display:inline-block;
+  }
+  .exp-tag.warn{ background:var(--amber-soft); color:var(--amber); }
+  .exp-tag.urgent{ background:var(--red-soft); color:var(--red); }
+
+  /* ---- document preview modal ---- */
+  .modal-backdrop{
+    position:absolute; inset:0; background:rgba(0,0,0,.55);
+    z-index:90; opacity:0; pointer-events:none; transition:.2s;
+  }
+  .modal-backdrop.open{ opacity:1; pointer-events:auto; }
+  .modal-sheet{
+    position:absolute; left:0; right:0; bottom:0;
+    background:var(--panel); border-radius:24px 24px 0 0;
+    border:1px solid var(--line); border-bottom:none;
+    padding:10px 20px 26px;
+    transform:translateY(100%); transition:.25s ease;
+    z-index:91;
+  }
+  .modal-backdrop.open .modal-sheet{ transform:translateY(0); }
+  .modal-handle{ width:36px; height:4px; border-radius:99px; background:var(--line); margin:0 auto 16px; }
+  .modal-header{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .modal-icon{ width:44px; height:44px; border-radius:12px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .modal-title{ font-family:'Baloo 2'; font-weight:700; font-size:16px; color:var(--cream); }
+  .modal-status-chip{ display:inline-block; margin-top:4px; }
+  .modal-preview{
+    height:150px; border-radius:14px; background:var(--panel-2);
+    border:1px dashed var(--line); display:flex; align-items:center; justify-content:center;
+    margin-bottom:16px; color:var(--muted);
+  }
+  .modal-detail-row{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); font-size:12.5px; }
+  .modal-detail-row:last-of-type{ border-bottom:none; margin-bottom:16px; }
+  .modal-detail-label{ color:var(--muted); }
+  .modal-detail-val{ color:var(--cream); font-weight:600; }
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-btn{
+    flex:1; padding:13px 0; border-radius:12px; text-align:center;
+    font-weight:700; font-size:13px; cursor:pointer; border:1px solid var(--line);
+  }
+  .modal-btn.primary{ background:var(--orange); border-color:var(--orange); color:#fff; }
+  .modal-btn.secondary{ background:var(--panel-2); color:var(--cream); }
+
+  .share-count-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:10px 14px; margin-bottom:18px;
+  }
+  .share-count-text{ font-size:12px; color:var(--muted); }
+  .share-count-text b{ color:var(--cream); }
+  .share-count-cta{ font-size:11.5px; font-weight:700; color:var(--orange); cursor:pointer; }
+
+  /* ---- bottom action bar ---- */
+  .action-bar{
+    position:absolute; bottom:0; left:0; right:0;
+    padding:14px 20px 26px;
+    background:linear-gradient(180deg, rgba(13,13,18,0) 0%, var(--ink) 32%);
+    display:flex; gap:10px; z-index:40;
+  }
+  .btn-upload{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--orange); color:#fff; border:none; border-radius:14px;
+    padding:15px 0; font-weight:700; font-size:14.5px; cursor:pointer;
+  }
+  .btn-scan{
+    width:52px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; cursor:pointer;
+    position:relative;
+  }
+  .btn-scan.active{ background:var(--orange); border-color:var(--orange); }
+  .share-badge{
+    position:absolute; top:-6px; right:-6px;
+    min-width:18px; height:18px; padding:0 4px; border-radius:9px;
+    background:var(--red); color:#fff; font-size:10px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--ink);
+  }
+
+  .home-ind{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:120px; height:4px; border-radius:99px; background:#fff; opacity:.5; z-index:60; }
+
+  @media (max-width:430px){
+    body{ padding:0; }
+    .phone-shell{ padding:0; border-radius:0; box-shadow:none; background:none; }
+    .side-btn{ display:none; }
+    .phone{ width:100vw; height:100vh; border-radius:0; border:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-label">getpassport.ai — documents / credentials</div>
+
+  <div class="phone-shell">
+    <div class="side-btn btn-mute"></div>
+    <div class="side-btn btn-vol-up"></div>
+    <div class="side-btn btn-vol-down"></div>
+    <div class="side-btn btn-power"></div>
+
+    <div class="phone">
+      <div class="notch"></div>
+
+      <div class="status-bar">
+        <span>9:41</span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="0.5" fill="#F7F1E8"/><rect x="5" y="4.5" width="3" height="7.5" rx="0.5" fill="#F7F1E8"/><rect x="10" y="2" width="3" height="10" rx="0.5" fill="#F7F1E8"/><rect x="15" y="0" width="3" height="12" rx="0.5" fill="#F7F1E8"/></svg>
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="2.5" stroke="#F7F1E8" opacity=".6"/><rect x="2" y="2" width="14" height="8" rx="1.3" fill="#F7F1E8"/><rect x="20.5" y="4" width="1.5" height="4" rx="0.7" fill="#F7F1E8" opacity=".6"/></svg>
+        </div>
+      </div>
+
+      <div class="util-bar">
+        <div class="util-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#F7F1E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="util-title">Documents</div>
+        <div class="util-btn" onclick="addFolder()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F7F1E8" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="page-sub">6 folders · 13 files</div>
+
+        <div class="sum-row">
+          <div class="sum-card"><div class="sum-num ok">10</div><div class="sum-label">VERIFIED</div></div>
+          <div class="sum-card"><div class="sum-num warn">2</div><div class="sum-label">PENDING</div></div>
+          <div class="sum-card"><div class="sum-num all">1</div><div class="sum-label">NEEDS ACTION</div></div>
+        </div>
+
+        <div class="alert">
+          <div class="alert-ic">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="#E85D5D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div class="alert-title">2 credentials expiring soon</div>
+            <div class="alert-sub">Security Guard License (14 days) and Food Handler's Card (Aug 2026) — upload renewals to stay eligible.</div>
+          </div>
+        </div>
+
+        <div class="share-count-bar">
+          <div class="share-count-text"><b id="shareCount">0</b> documents selected to share</div>
+          <div class="share-count-cta" id="shareSelectAll">Select all verified</div>
+        </div>
+
+        <!-- Identity -->
+        <div class="folder-block open" onclick="toggleFolder(this)">
+          <div class="folder-header">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#FF6A1F" stroke-width="1.7"/><circle cx="9" cy="12" r="2" stroke="#FF6A1F" stroke-width="1.5"/><path d="M14 10h4M14 14h4" stroke="#FF6A1F" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="folder-header-body">
+              <div class="folder-name">Identity</div>
+              <div class="folder-meta">2 files</div>
+            </div>
+            <div class="status-chip verified">Verified</div>
+            <div class="folder-add-btn" onclick="event.stopPropagation(); addFileTo('Identity')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F7F1E8" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <div class="chev-down">▾</div>
+          </div>
+          <div class="file-list">
+            <div class="file-row" onclick="openDoc(this,event)" data-name="Driver's License" data-status="verified" data-date="Jan 12, 2026" data-exp="">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+              <div class="file-body"><div class="file-name">Driver's License</div><div class="file-meta">Verified Jan 12, 2026</div></div>
+              <div class="status-chip verified">Verified</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+            <div class="file-row" onclick="openDoc(this,event)" data-name="Social Security Card" data-status="verified" data-date="Jan 12, 2026" data-exp="">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+              <div class="file-body"><div class="file-name">Social Security Card</div><div class="file-meta">Verified Jan 12, 2026</div></div>
+              <div class="status-chip verified">Verified</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Work Authorization -->
+        <div class="folder-block" onclick="toggleFolder(this)">
+          <div class="folder-header">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#FF6A1F" stroke-width="1.7"/></svg>
+            </div>
+            <div class="folder-header-body">
+              <div class="folder-name">Work authorization</div>
+              <div class="folder-meta">2 files</div>
+            </div>
+            <div class="status-chip verified">Verified</div>
+            <div class="folder-add-btn" onclick="event.stopPropagation(); addFileTo('Work authorization')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F7F1E8" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <div class="chev-down">▾</div>
+          </div>
+          <div class="file-list">
+            <div class="file-row" onclick="openDoc(this,event)" data-name="I-9 Form" data-status="verified" data-date="Jan 14, 2026" data-exp="">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+              <div class="file-body"><div class="file-name">I-9 Form</div><div class="file-meta">Verified Jan 14, 2026</div></div>
+              <div class="status-chip verified">Verified</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+            <div class="file-row" onclick="openDoc(this,event)" data-name="E-Verify Confirmation" data-status="verified" data-date="Jan 14, 2026" data-exp="">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+              <div class="file-body"><div class="file-name">E-Verify Confirmation</div><div class="file-meta">Verified Jan 14, 2026</div></div>
+              <div class="status-chip verified">Verified</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="folder-block" onclick="toggleFolder(this)">
+          <div class="folder-header">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="5" stroke="#FF6A1F" stroke-width="1.7"/><path d="M9 13.5 7 21l5-2 5 2-2-7.5" stroke="#FF6A1F" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="folder-header-body">
+              <div class="folder-name">Certifications</div>
+              <div class="folder-meta">3 files</div>
+            </div>
+            <div class="status-chip verified">Verified</div>
+            <div class="folder-add-btn" onclick="event.stopPropagation(); addFileTo('Certifications')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F7F1E8" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <div class="chev-down">▾</div>
+          </div>
+          <div class="file-list">
+            <div class="file-row" onclick="openDoc(this,event)" data-name="Forklift Certification" data-status="verified" data-date="Jan 12, 2026" data-exp="Nov 2027">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="5" stroke="#9A96A8" stroke-width="1.6"/><path d="M9 13.5 7 21l5-2 5 2-2-7.5" stroke="#9A96A8" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+              <div class="file-body"><div class="file-name">Forklift Certification</div><div class="file-meta">Verified Jan 12, 2026 &middot; Expires Nov 2027</div></div>
+              <div class="status-chip verified">Verified</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+            <div class="file-row" onclick="openDoc(this,event)" data-name="OSHA 10 Card" data-status="verified" data-date="Jan 12, 2026" data-exp="Mar 2028">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="5" stroke="#9A96A8" stroke-width="1.6"/><path d="M9 13.5 7 21l5-2 5 2-2-7.5" stroke="#9A96A8" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+              <div class="file-body"><div class="file-name">OSHA 10 Card</div><div class="file-meta">Verified Jan 12, 2026 &middot; Expires Mar 2028</div></div>
+              <div class="status-chip verified">Verified</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+            <div class="file-row" onclick="openDoc(this,event)" data-name="Food Handler's Card" data-status="verified" data-date="Jan 12, 2026" data-exp="Aug 2026">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="9" r="5" stroke="#9A96A8" stroke-width="1.6"/><path d="M9 13.5 7 21l5-2 5 2-2-7.5" stroke="#9A96A8" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+              <div class="file-body"><div class="file-name">Food Handler's Card</div><div class="file-meta">Verified Jan 12, 2026 &middot; Expires Aug 2026</div><div class="exp-tag warn">Expiring soon</div></div>
+              <div class="status-chip verified">Verified</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Work History -->
+        <div class="folder-block" onclick="toggleFolder(this)">
+          <div class="folder-header">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#FF6A1F" stroke-width="1.7"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#FF6A1F" stroke-width="1.7"/></svg>
+            </div>
+            <div class="folder-header-body">
+              <div class="folder-name">Work history</div>
+              <div class="folder-meta">2 files</div>
+            </div>
+            <div class="status-chip verified">Verified</div>
+            <div class="folder-add-btn" onclick="event.stopPropagation(); addFileTo('Work history')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F7F1E8" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <div class="chev-down">▾</div>
+          </div>
+          <div class="file-list">
+            <div class="file-row" onclick="openDoc(this,event)" data-name="Employment Verification Letter" data-status="verified" data-date="May 30, 2026" data-exp="">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+              <div class="file-body"><div class="file-name">Employment Verification Letter</div><div class="file-meta">Verified May 30, 2026</div></div>
+              <div class="status-chip verified">Verified</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+            <div class="file-row" onclick="openDoc(this,event)" data-name="Recent Pay Stub" data-status="verified" data-date="Jun 2, 2026" data-exp="">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+              <div class="file-body"><div class="file-name">Recent Pay Stub</div><div class="file-meta">Verified Jun 2, 2026</div></div>
+              <div class="status-chip verified">Verified</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drug Screening -->
+        <div class="folder-block" onclick="toggleFolder(this)">
+          <div class="folder-header">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v5.5L4.8 17a2 2 0 0 0 1.7 3h10.9a2 2 0 0 0 1.7-3L14 8.5V3" stroke="#E8A93B" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="folder-header-body">
+              <div class="folder-name">Drug screening</div>
+              <div class="folder-meta">Requested by Cafua Management</div>
+            </div>
+            <div class="status-chip pending">Pending</div>
+            <div class="folder-add-btn" onclick="event.stopPropagation(); addFileTo('Drug screening')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F7F1E8" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <div class="chev-down">▾</div>
+          </div>
+          <div class="file-list">
+            <div class="file-row" onclick="openDoc(this,event)" data-name="10-Panel Result" data-status="pending" data-date="" data-exp="">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v5.5L4.8 17a2 2 0 0 0 1.7 3h10.9a2 2 0 0 0 1.7-3L14 8.5V3" stroke="#9A96A8" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+              <div class="file-body"><div class="file-name">10-Panel Result</div><div class="file-meta">Scheduled at eScreen — Jul 31</div></div>
+              <div class="status-chip pending">Pending</div>
+              <div class="file-action" onclick="event.stopPropagation(); openDoc(this.closest('.file-row'), event)">Track</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Licenses -->
+        <div class="folder-block" onclick="toggleFolder(this)">
+          <div class="folder-header">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="#E85D5D" stroke-width="1.7"/><circle cx="8" cy="12" r="2" stroke="#E85D5D" stroke-width="1.5"/><path d="M13 10h5M13 14h5" stroke="#E85D5D" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="folder-header-body">
+              <div class="folder-name">Licenses</div>
+              <div class="folder-meta">Expiring soon</div>
+            </div>
+            <div class="status-chip action">Action</div>
+            <div class="folder-add-btn" onclick="event.stopPropagation(); addFileTo('Licenses')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F7F1E8" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <div class="chev-down">▾</div>
+          </div>
+          <div class="file-list">
+            <div class="file-row" onclick="openDoc(this,event)" data-name="Security Guard License" data-status="action" data-date="Jan 12, 2026" data-exp="Aug 13, 2026">
+              <div class="file-ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="#9A96A8" stroke-width="1.6"/></svg></div>
+              <div class="file-body"><div class="file-name">Security Guard License</div><div class="file-meta">Verified Jan 12, 2026 &middot; Expires Aug 13, 2026</div><div class="exp-tag urgent">Expiring soon</div></div>
+              <div class="file-action" onclick="event.stopPropagation()">Renew</div>
+              <div class="file-share-btn" onclick="toggleShare(this, event)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke-width="1.8"/><circle cx="6" cy="12" r="2.4" stroke-width="1.8"/><circle cx="18" cy="19" r="2.4" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-backdrop" id="docModal" onclick="closeDocOnBackdrop(event)">
+        <div class="modal-sheet">
+          <div class="modal-handle"></div>
+          <div class="modal-header">
+            <div class="modal-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#FF6A1F" stroke-width="1.7"/></svg>
+            </div>
+            <div>
+              <div class="modal-title" id="modalTitle">Document</div>
+              <div class="modal-status-chip"><div class="status-chip verified" id="modalStatusChip">Verified</div></div>
+            </div>
+          </div>
+          <div class="modal-preview">Document preview</div>
+          <div class="modal-detail-row">
+            <div class="modal-detail-label" id="modalDateLabel">Verified on</div>
+            <div class="modal-detail-val" id="modalDateVal">—</div>
+          </div>
+          <div class="modal-detail-row" id="modalExpRow">
+            <div class="modal-detail-label">Expires</div>
+            <div class="modal-detail-val" id="modalExpVal">—</div>
+          </div>
+          <div class="modal-actions">
+            <div class="modal-btn secondary" onclick="closeDoc()">Close</div>
+            <div class="modal-btn primary" id="modalPrimaryBtn">View full size</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn-upload">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0-4 4m4-4 4 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+          Upload document
+        </button>
+        <div class="btn-scan" id="shareSelectedBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke="#F7F1E8" stroke-width="1.7"/><circle cx="6" cy="12" r="2.4" stroke="#F7F1E8" stroke-width="1.7"/><circle cx="18" cy="19" r="2.4" stroke="#F7F1E8" stroke-width="1.7"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke="#F7F1E8" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span class="share-badge" id="shareBadge" style="display:none;">0</span>
+        </div>
+      </div>
+
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleFolder(el){
+    el.classList.toggle('open');
+  }
+  function addFolder(){}
+  function addFileTo(folderName){
+    // stub: would open upload flow scoped to this folder
+  }
+
+  function openDoc(el, evt){
+    if(evt) evt.stopPropagation();
+    const name = el.getAttribute('data-name');
+    const status = el.getAttribute('data-status');
+    const date = el.getAttribute('data-date');
+    const exp = el.getAttribute('data-exp');
+
+    document.getElementById('modalTitle').textContent = name;
+
+    const chip = document.getElementById('modalStatusChip');
+    chip.className = 'status-chip ' + status;
+    chip.textContent = status === 'verified' ? 'Verified' : status === 'pending' ? 'Pending' : 'Action needed';
+
+    const dateLabel = document.getElementById('modalDateLabel');
+    const dateVal = document.getElementById('modalDateVal');
+    const expRow = document.getElementById('modalExpRow');
+    const expVal = document.getElementById('modalExpVal');
+    const primaryBtn = document.getElementById('modalPrimaryBtn');
+
+    if(status === 'pending'){
+      dateLabel.textContent = 'Appointment';
+      dateVal.textContent = 'eScreen — Jul 31, 9:00 AM';
+      expRow.style.display = 'none';
+      primaryBtn.textContent = 'View appointment details';
+    } else {
+      dateLabel.textContent = 'Verified on';
+      dateVal.textContent = date || '—';
+      if(exp){
+        expRow.style.display = 'flex';
+        expVal.textContent = exp;
+      } else {
+        expRow.style.display = 'none';
+      }
+      primaryBtn.textContent = 'View full size';
+    }
+
+    document.getElementById('docModal').classList.add('open');
+  }
+
+  function closeDoc(){
+    document.getElementById('docModal').classList.remove('open');
+  }
+
+  function closeDocOnBackdrop(evt){
+    if(evt.target.id === 'docModal') closeDoc();
+  }
+
+  function updateShareCount(){
+    const n = document.querySelectorAll('.file-share-btn.selected').length;
+    document.getElementById('shareCount').textContent = n;
+    const badge = document.getElementById('shareBadge');
+    const btn = document.getElementById('shareSelectedBtn');
+    if(n > 0){
+      badge.style.display = 'flex';
+      badge.textContent = n;
+      btn.classList.add('active');
+    } else {
+      badge.style.display = 'none';
+      btn.classList.remove('active');
+    }
+  }
+
+  function toggleShare(el, evt){
+    evt.stopPropagation();
+    el.classList.toggle('selected');
+    updateShareCount();
+  }
+
+  document.getElementById('shareSelectAll').addEventListener('click', () => {
+    document.querySelectorAll('.status-chip.verified').forEach(chip => {
+      const row = chip.closest('.file-row');
+      if(row){
+        const btn = row.querySelector('.file-share-btn');
+        if(btn) btn.classList.add('selected');
+      }
+    });
+    updateShareCount();
+  });
+</script>
+
+</body>
+</html>

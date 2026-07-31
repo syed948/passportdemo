@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport — Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF6A1F;
+    --orange-dark:#E85A0C;
+    --orange-soft:#3A2416;
+    --ink:#0D0D12;
+    --panel:#17171D;
+    --panel-2:#1F1F27;
+    --line:#2B2B34;
+    --cream:#F7F1E8;
+    --muted:#9A96A8;
+    --green:#0E9F6E;
+    --green-soft:#0E9F6E22;
+    --amber:#E8A93B;
+    --amber-soft:#E8A93B22;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:#0A0A0D;
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    min-height:100vh;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:32px 16px;
+  }
+  .stage{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .stage-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:#9A96A8;
+  }
+
+  .phone-shell{
+    position:relative; padding:3px; border-radius:54px;
+    background:linear-gradient(155deg,#3a3a42,#0a0a0d 40%,#0a0a0d 60%,#3a3a42);
+    box-shadow:0 50px 90px -20px rgba(0,0,0,.75), 0 10px 30px -10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .side-btn{ position:absolute; background:linear-gradient(90deg,#1c1c22,#08080a); box-shadow:inset 0 0 0 1px rgba(255,255,255,.05); }
+  .btn-mute{ left:-3px; top:118px; width:4px; height:26px; border-radius:2px 0 0 2px; }
+  .btn-vol-up{ left:-3px; top:168px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-vol-down{ left:-3px; top:224px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-power{ right:-3px; top:190px; width:4px; height:64px; border-radius:0 2px 2px 0; background:linear-gradient(90deg,#08080a,var(--orange-dark) 140%); }
+
+  .phone{
+    width:390px; height:844px; background:var(--ink);
+    border-radius:52px; border:2px solid #000;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.04), inset 0 0 14px rgba(0,0,0,.5);
+    position:relative; overflow:hidden; display:flex; flex-direction:column;
+  }
+  .notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:96px; height:28px; background:#000; border-radius:20px; z-index:50;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .notch:after{
+    content:""; position:absolute; top:50%; right:14px; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%; background:#151a2e;
+    box-shadow:0 0 0 1.5px rgba(120,150,255,.25);
+  }
+  .status-bar{
+    height:48px; display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 26px 8px; font-weight:600; font-size:14px; color:var(--cream); flex-shrink:0;
+  }
+
+  /* ---- utility bar ---- */
+  .util-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:2px 20px 10px; flex-shrink:0;
+  }
+  .util-btn{
+    width:36px; height:36px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .util-title{ font-family:'Baloo 2'; font-weight:700; font-size:16px; color:var(--cream); }
+
+  .content{ flex:1; overflow-y:auto; padding:6px 20px 30px; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  /* ---- hero ---- */
+  .hero{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:8px 0 22px; }
+  .hero-photo{
+    width:104px; height:104px; border-radius:50%;
+    background:linear-gradient(150deg,#FF9A5C,#E85A0C 70%);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2'; font-weight:700; font-size:38px; color:#fff;
+    position:relative;
+    box-shadow:0 0 0 4px var(--ink), 0 0 0 6px var(--orange);
+  }
+  .hero-photo .check{
+    position:absolute; bottom:2px; right:2px;
+    width:26px; height:26px; border-radius:50%;
+    background:var(--green); border:3px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-photo .edit-badge{
+    position:absolute; bottom:2px; left:2px;
+    width:24px; height:24px; border-radius:50%;
+    background:var(--panel-2); border:3px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .hero-name{ font-family:'Baloo 2'; font-weight:700; font-size:24px; margin-top:14px; color:var(--cream); }
+  .hero-role{ font-size:13px; color:var(--muted); margin-top:3px; }
+  .hero-status{
+    display:inline-flex; align-items:center; gap:6px; margin-top:12px;
+    background:rgba(14,159,110,.14); border:1px solid rgba(14,159,110,.35);
+    color:var(--green); font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px;
+  }
+  .hero-status .dot{ width:6px; height:6px; border-radius:50%; background:var(--green); }
+
+  /* ---- stat row ---- */
+  .stat-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+  .stat-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:12px 6px; text-align:center; cursor:pointer;
+  }
+  .stat-card:active{ background:var(--panel-2); }
+  .stat-num{ font-family:'Baloo 2'; font-weight:700; font-size:18px; color:var(--orange); }
+  .stat-label{ font-size:9.5px; color:var(--muted); margin-top:2px; letter-spacing:.02em; }
+
+  /* ---- badges ---- */
+  .badge-strip{
+    display:flex; gap:8px; overflow-x:auto; padding-bottom:8px;
+  }
+  .badge-strip::-webkit-scrollbar{ display:none; }
+  .vbadge{
+    flex-shrink:0; display:flex; align-items:center; gap:6px;
+    background:var(--green-soft); color:var(--green);
+    font-size:12px; font-weight:700; padding:8px 12px; border-radius:10px; white-space:nowrap;
+  }
+  .verified-fresh{ font-size:10.5px; color:var(--muted); margin-bottom:22px; }
+
+  /* ---- sections ---- */
+  .section-block{ margin-bottom:24px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .section-title{ font-family:'Baloo 2'; font-weight:700; font-size:15.5px; color:var(--cream); }
+  .section-link{ font-size:11.5px; font-weight:700; color:var(--orange); cursor:pointer; }
+
+  .timeline{ position:relative; padding-left:18px; }
+  .timeline:before{ content:""; position:absolute; left:5px; top:6px; bottom:6px; width:1.5px; background:var(--line); }
+  .tl-item{ position:relative; padding-bottom:18px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-dot{ position:absolute; left:-18px; top:3px; width:11px; height:11px; border-radius:50%; background:var(--panel); border:2px solid var(--orange); }
+  .tl-item.current .tl-dot{ background:var(--orange); }
+  .tl-role{ font-weight:700; font-size:14px; color:var(--cream); }
+  .tl-meta{ font-size:12px; color:var(--muted); margin-top:2px; }
+  .tl-current-tag{
+    display:inline-block; margin-left:6px; font-size:9.5px; font-weight:700; color:var(--orange);
+    background:var(--orange-soft); padding:2px 6px; border-radius:6px; vertical-align:middle;
+  }
+
+  .skills-wrap{ display:flex; flex-wrap:wrap; gap:8px; }
+  .skill-pill{
+    display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--cream);
+    background:var(--panel); border:1px solid var(--line); padding:7px 12px; border-radius:999px;
+  }
+  .skill-pill .sv{ color:var(--green); font-size:11px; }
+
+  .doc-summary{
+    display:flex; align-items:center; gap:12px;
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px;
+    cursor:pointer;
+  }
+  .doc-summary .ic{ width:38px; height:38px; border-radius:11px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .doc-summary-body{ flex:1; }
+  .doc-summary-title{ font-weight:600; font-size:13.5px; color:var(--cream); }
+  .doc-summary-meta{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+  .share-indicator{
+    display:flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700;
+    color:var(--orange); background:var(--orange-soft); padding:4px 8px; border-radius:8px; margin-top:6px;
+    width:fit-content;
+  }
+  .chev{ color:var(--muted); font-size:16px; }
+
+  .ref-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:8px;
+    cursor:pointer;
+  }
+  .ref-av{ width:34px; height:34px; border-radius:50%; background:var(--panel-2); display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:700; font-size:12px; color:var(--muted); flex-shrink:0; }
+  .ref-name{ font-weight:600; font-size:13px; color:var(--cream); }
+  .ref-meta{ font-size:11px; color:var(--muted); margin-top:1px; }
+  .ref-confirmed{ margin-left:auto; font-size:10.5px; font-weight:700; color:var(--green); }
+
+  /* ---- bottom action bar ---- */
+  .action-bar{
+    position:absolute; bottom:0; left:0; right:0;
+    padding:12px 20px 22px;
+    background:linear-gradient(180deg, rgba(13,13,18,0) 0%, var(--ink) 32%);
+    z-index:40;
+  }
+  .quick-nav-row{ display:flex; gap:8px; margin-bottom:8px; }
+  .quick-nav-btn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:9px 0; cursor:pointer;
+  }
+  .quick-nav-btn .lbl{ font-size:9.5px; font-weight:700; color:var(--cream); }
+  .action-row{ display:flex; gap:10px; }
+  .btn-share{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--orange); color:#fff; border:none; border-radius:14px;
+    padding:15px 0; font-weight:700; font-size:14.5px; cursor:pointer;
+  }
+  .btn-edit{
+    width:52px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; cursor:pointer;
+  }
+
+  .home-ind{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:120px; height:4px; border-radius:99px; background:#fff; opacity:.5; z-index:60; }
+
+  /* ---- modal ---- */
+  .modal-backdrop{
+    position:absolute; inset:0; background:rgba(0,0,0,.55);
+    z-index:90; opacity:0; pointer-events:none; transition:.2s;
+  }
+  .modal-backdrop.open{ opacity:1; pointer-events:auto; }
+  .modal-sheet{
+    position:absolute; left:0; right:0; bottom:0;
+    background:var(--panel); border-radius:24px 24px 0 0;
+    border:1px solid var(--line); border-bottom:none;
+    padding:10px 20px 26px;
+    transform:translateY(100%); transition:.25s ease;
+    z-index:91; max-height:70%; overflow-y:auto;
+  }
+  .modal-backdrop.open .modal-sheet{ transform:translateY(0); }
+  .modal-handle{ width:36px; height:4px; border-radius:99px; background:var(--line); margin:0 auto 16px; }
+  .modal-title{ font-family:'Baloo 2'; font-weight:700; font-size:17px; color:var(--cream); margin-bottom:14px; }
+  .field-row{ margin-bottom:12px; }
+  .field-label{ font-size:11px; font-weight:700; color:var(--muted); margin-bottom:6px; }
+  .field-input{
+    background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
+    padding:11px 13px; font-size:13px; color:var(--cream);
+  }
+  .modal-actions{ display:flex; gap:10px; margin-top:6px; }
+  .modal-btn{ flex:1; padding:13px 0; border-radius:12px; text-align:center; font-weight:700; font-size:13px; cursor:pointer; border:1px solid var(--line); }
+  .modal-btn.primary{ background:var(--orange); border-color:var(--orange); color:#fff; }
+  .modal-btn.secondary{ background:var(--panel-2); color:var(--cream); }
+  .app-row{ display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); }
+  .app-row:last-child{ border-bottom:none; }
+  .app-title{ font-size:13px; font-weight:600; color:var(--cream); }
+  .app-meta{ font-size:11px; color:var(--muted); margin-top:2px; }
+  .app-status{ font-size:10.5px; font-weight:700; padding:4px 8px; border-radius:7px; }
+  .app-status.green{ background:var(--green-soft); color:var(--green); }
+  .app-status.amber{ background:var(--amber-soft); color:var(--amber); }
+  .check-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .check-row:last-child{ border-bottom:none; }
+  .check-row .ck{ width:18px; height:18px; border-radius:50%; background:var(--green-soft); color:var(--green); display:flex; align-items:center; justify-content:center; font-size:10px; flex-shrink:0; }
+  .check-row .ck.pending{ background:var(--amber-soft); color:var(--amber); }
+  .ref-modal-av{ width:48px; height:48px; border-radius:50%; background:var(--panel-2); display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:700; font-size:16px; color:var(--muted); margin-bottom:10px; }
+
+  @media (max-width:430px){
+    body{ padding:0; }
+    .phone-shell{ padding:0; border-radius:0; box-shadow:none; background:none; }
+    .side-btn{ display:none; }
+    .phone{ width:100vw; height:100vh; border-radius:0; border:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-label">getpassport.ai — profile screen</div>
+
+  <div class="phone-shell">
+    <div class="side-btn btn-mute"></div>
+    <div class="side-btn btn-vol-up"></div>
+    <div class="side-btn btn-vol-down"></div>
+    <div class="side-btn btn-power"></div>
+
+    <div class="phone">
+      <div class="notch"></div>
+
+      <div class="status-bar">
+        <span>9:41</span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="0.5" fill="#F7F1E8"/><rect x="5" y="4.5" width="3" height="7.5" rx="0.5" fill="#F7F1E8"/><rect x="10" y="2" width="3" height="10" rx="0.5" fill="#F7F1E8"/><rect x="15" y="0" width="3" height="12" rx="0.5" fill="#F7F1E8"/></svg>
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="2.5" stroke="#F7F1E8" opacity=".6"/><rect x="2" y="2" width="14" height="8" rx="1.3" fill="#F7F1E8"/><rect x="20.5" y="4" width="1.5" height="4" rx="0.7" fill="#F7F1E8" opacity=".6"/></svg>
+        </div>
+      </div>
+
+      <div class="util-bar">
+        <div class="util-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#F7F1E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="util-title">My Passport</div>
+        <div class="util-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke="#F7F1E8" stroke-width="1.7"/><circle cx="6" cy="12" r="2.4" stroke="#F7F1E8" stroke-width="1.7"/><circle cx="18" cy="19" r="2.4" stroke="#F7F1E8" stroke-width="1.7"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke="#F7F1E8" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <div class="hero">
+          <div class="hero-photo">
+            SJ
+            <div class="check">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#08130E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="edit-badge">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M4 16v3a1 1 0 0 0 1 1h3l10-10-4-4L4 16Z" stroke="#F7F1E8" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="hero-name">Sarah Jones</div>
+          <div class="hero-role">Warehouse · Retail · Boston, MA</div>
+          <div class="hero-status"><span class="dot"></span>Available now</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-card" onclick="openStrengthModal()">
+            <div class="stat-num">92%</div>
+            <div class="stat-label">PROFILE STRENGTH</div>
+          </div>
+          <div class="stat-card" onclick="document.getElementById('workHistorySection').scrollIntoView({behavior:'smooth', block:'start'})">
+            <div class="stat-num">3.2 yrs</div>
+            <div class="stat-label">EXPERIENCE</div>
+          </div>
+          <div class="stat-card" onclick="openJobsModal()">
+            <div class="stat-num">14</div>
+            <div class="stat-label">JOBS APPLIED</div>
+          </div>
+        </div>
+
+        <div class="badge-strip">
+          <div class="vbadge">✓ Identity verified</div>
+          <div class="vbadge">✓ Background checked</div>
+          <div class="vbadge">✓ I-9 / E-Verify</div>
+        </div>
+        <div class="verified-fresh">Last verified Jan 12, 2026</div>
+
+        <div class="section-block" id="workHistorySection">
+          <div class="section-head">
+            <div class="section-title">Work history</div>
+            <div class="section-link" onclick="openAddRoleModal()">Add role</div>
+          </div>
+          <div class="timeline">
+            <div class="tl-item current">
+              <div class="tl-dot"></div>
+              <div class="tl-role">Warehouse Associate<span class="tl-current-tag">CURRENT</span></div>
+              <div class="tl-meta">Cafua Management · Jan 2025 – Present · 1.5 yrs</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-role">Retail Associate</div>
+              <div class="tl-meta">Target · Jun 2023 – Dec 2024 · 1.5 yrs</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-role">Stock Clerk</div>
+              <div class="tl-meta">Star Market · Mar 2022 – May 2023 · 1.2 yrs</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block" id="skillsSection">
+          <div class="section-head">
+            <div class="section-title">Skills & certifications</div>
+            <div class="section-link" onclick="document.getElementById('skillsSection').scrollIntoView({behavior:'smooth', block:'start'})">7 verified</div>
+          </div>
+          <div class="skills-wrap">
+            <div class="skill-pill"><span class="sv">✓</span>Forklift certified</div>
+            <div class="skill-pill"><span class="sv">✓</span>Inventory management</div>
+            <div class="skill-pill"><span class="sv">✓</span>OSHA 10</div>
+            <div class="skill-pill"><span class="sv">✓</span>POS systems</div>
+            <div class="skill-pill"><span class="sv">✓</span>Customer service</div>
+            <div class="skill-pill"><span class="sv">✓</span>Bilingual (EN/ES)</div>
+            <div class="skill-pill"><span class="sv">✓</span>Team lead</div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <div class="section-title">References</div>
+            <div class="section-link" onclick="openAddRefModal()">Add reference</div>
+          </div>
+          <div class="ref-row" onclick="openRefDetail('Jamal Mercer','JM','Shift Lead, Cafua Management','(617) 555-0148','Worked together since Jan 2025')">
+            <div class="ref-av">JM</div>
+            <div>
+              <div class="ref-name">Jamal Mercer</div>
+              <div class="ref-meta">Shift Lead, Cafua Management</div>
+            </div>
+            <div class="ref-confirmed">✓ Confirmed</div>
+          </div>
+          <div class="ref-row" onclick="openRefDetail('Lena Torres','LT','Store Manager, Target','(617) 555-0172','Managed Sarah Jun 2023 – Dec 2024')">
+            <div class="ref-av">LT</div>
+            <div>
+              <div class="ref-name">Lena Torres</div>
+              <div class="ref-meta">Store Manager, Target</div>
+            </div>
+            <div class="ref-confirmed">✓ Confirmed</div>
+          </div>
+        </div>
+
+        <div class="section-block" style="margin-bottom:150px;">
+          <div class="section-head">
+            <div class="section-title">Documents</div>
+          </div>
+          <div class="doc-summary" onclick="location.href='documents-screen.html'">
+            <div class="ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#FF6A1F" stroke-width="1.7"/></svg>
+            </div>
+            <div class="doc-summary-body">
+              <div class="doc-summary-title">5 folders · 12 files</div>
+              <div class="doc-summary-meta">All required documents verified</div>
+              <div class="share-indicator">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.4" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.4" stroke="currentColor" stroke-width="2"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                5 of 13 shared with employers
+              </div>
+            </div>
+            <div class="chev">›</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-backdrop" id="modal" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-sheet">
+          <div class="modal-handle"></div>
+          <div id="modalBody"></div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="quick-nav-row">
+          <div class="quick-nav-btn" onclick="location.href='availability-screen.html'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#F7F1E8" stroke-width="1.8"/><path d="M8.5 12.5l2.5 2.5 4.5-5" stroke="#F7F1E8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="lbl">Availability</div>
+          </div>
+          <div class="quick-nav-btn" onclick="location.href='documents-screen.html'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#F7F1E8" stroke-width="1.8"/></svg>
+            <div class="lbl">Documents</div>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="btn-share">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke="#fff" stroke-width="1.7"/><circle cx="6" cy="12" r="2.4" stroke="#fff" stroke-width="1.7"/><circle cx="18" cy="19" r="2.4" stroke="#fff" stroke-width="1.7"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Share Passport
+          </button>
+          <div class="btn-edit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" stroke="#F7F1E8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-ind"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal(html){
+    document.getElementById('modalBody').innerHTML = html;
+    document.getElementById('modal').classList.add('open');
+  }
+  function closeModal(){
+    document.getElementById('modal').classList.remove('open');
+  }
+  function closeModalOnBackdrop(evt){
+    if(evt.target.id === 'modal') closeModal();
+  }
+
+  function openStrengthModal(){
+    openModal(`
+      <div class="modal-title">Profile strength — 92%</div>
+      <div class="check-row"><div class="ck">✓</div>Identity verified</div>
+      <div class="check-row"><div class="ck">✓</div>Background checked</div>
+      <div class="check-row"><div class="ck">✓</div>I-9 / E-Verify complete</div>
+      <div class="check-row"><div class="ck">✓</div>2 references confirmed</div>
+      <div class="check-row"><div class="ck pending">!</div>Drug screening pending — worth 8%</div>
+      <div class="modal-actions">
+        <div class="modal-btn primary" onclick="closeModal()">Got it</div>
+      </div>
+    `);
+  }
+
+  function openJobsModal(){
+    openModal(`
+      <div class="modal-title">Recent applications</div>
+      <div class="app-row">
+        <div><div class="app-title">Overnight Security Officer</div><div class="app-meta">Sinai Residences · 1.4 mi</div></div>
+        <div class="app-status amber">Interview</div>
+      </div>
+      <div class="app-row">
+        <div><div class="app-title">Warehouse Associate</div><div class="app-meta">Cafua Management · 2.1 mi</div></div>
+        <div class="app-status green">Hired</div>
+      </div>
+      <div class="app-row">
+        <div><div class="app-title">Barista</div><div class="app-meta">Caffè Nero · 0.6 mi</div></div>
+        <div class="app-status amber">Reviewed</div>
+      </div>
+      <div class="modal-actions">
+        <div class="modal-btn primary" onclick="closeModal()">Close</div>
+      </div>
+    `);
+  }
+
+  function openAddRoleModal(){
+    openModal(`
+      <div class="modal-title">Add work history</div>
+      <div class="field-row"><div class="field-label">JOB TITLE</div><div class="field-input">e.g. Shift Supervisor</div></div>
+      <div class="field-row"><div class="field-label">COMPANY</div><div class="field-input">e.g. Home Depot</div></div>
+      <div class="field-row"><div class="field-label">DATES</div><div class="field-input">Start – End (or Present)</div></div>
+      <div class="modal-actions">
+        <div class="modal-btn secondary" onclick="closeModal()">Cancel</div>
+        <div class="modal-btn primary" onclick="closeModal()">Save</div>
+      </div>
+    `);
+  }
+
+  function openAddRefModal(){
+    openModal(`
+      <div class="modal-title">Add reference</div>
+      <div class="field-row"><div class="field-label">NAME</div><div class="field-input">Full name</div></div>
+      <div class="field-row"><div class="field-label">RELATIONSHIP</div><div class="field-input">e.g. Former manager</div></div>
+      <div class="field-row"><div class="field-label">PHONE OR EMAIL</div><div class="field-input">How they'll confirm</div></div>
+      <div class="modal-actions">
+        <div class="modal-btn secondary" onclick="closeModal()">Cancel</div>
+        <div class="modal-btn primary" onclick="closeModal()">Send request</div>
+      </div>
+    `);
+  }
+
+  function openRefDetail(name, initials, role, phone, note){
+    openModal(`
+      <div class="ref-modal-av">${initials}</div>
+      <div class="modal-title" style="margin-bottom:4px;">${name}</div>
+      <div style="font-size:12.5px; color:var(--muted); margin-bottom:16px;">${role}</div>
+      <div class="check-row"><div class="ck">✓</div>Confirmed reference</div>
+      <div class="app-row"><div class="app-title" style="font-weight:600;">Phone</div><div class="app-meta">${phone}</div></div>
+      <div class="app-row"><div class="app-title" style="font-weight:600;">Note</div><div class="app-meta">${note}</div></div>
+      <div class="modal-actions">
+        <div class="modal-btn secondary" onclick="closeModal()">Close</div>
+        <div class="modal-btn primary" onclick="closeModal()">Message</div>
+      </div>
+    `);
+  }
+</script>
+
+</body>
+</html>

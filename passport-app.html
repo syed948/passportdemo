@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport App — Mobile UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF6A1F;
+    --orange-dark:#E85A0C;
+    --orange-soft:#3A2416;
+    --ink:#0D0D12;
+    --panel:#17171D;
+    --panel-2:#1F1F27;
+    --line:#2B2B34;
+    --cream:#F7F1E8;
+    --muted:#9A96A8;
+    --green:#0E9F6E;
+    --green-soft:#0E9F6E22;
+    --amber:#E8A93B;
+    --amber-soft:#E8A93B22;
+    --red:#E85D5D;
+    --red-soft:#E85D5D22;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:#0A0A0D;
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  .stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+  }
+  .stage-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  /* ---- phone case shell ---- */
+  .phone-shell{
+    position:relative;
+    padding:3px;
+    border-radius:54px;
+    background:linear-gradient(155deg,#3a3a42,#0a0a0d 40%,#0a0a0d 60%,#3a3a42);
+    box-shadow:
+      0 50px 90px -20px rgba(0,0,0,.75),
+      0 10px 30px -10px rgba(0,0,0,.6),
+      inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .side-btn{
+    position:absolute;
+    background:linear-gradient(90deg,#1c1c22,#08080a);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .btn-mute{ left:-3px; top:118px; width:4px; height:26px; border-radius:2px 0 0 2px; }
+  .btn-vol-up{ left:-3px; top:168px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-vol-down{ left:-3px; top:224px; width:4px; height:46px; border-radius:2px 0 0 2px; }
+  .btn-power{ right:-3px; top:190px; width:4px; height:64px; border-radius:0 2px 2px 0; background:linear-gradient(90deg,#08080a,var(--orange-dark) 140%); }
+
+  /* ---- phone frame ---- */
+  .phone{
+    width:390px;
+    height:844px;
+    background:var(--ink);
+    border-radius:52px;
+    border:2px solid #000;
+    box-shadow:
+      inset 0 0 0 2px rgba(255,255,255,.04),
+      inset 0 0 14px rgba(0,0,0,.5);
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .notch{
+    position:absolute;
+    top:12px; left:50%; transform:translateX(-50%);
+    width:96px; height:28px;
+    background:#000;
+    border-radius:20px;
+    z-index:50;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+  }
+  .notch:after{
+    content:"";
+    position:absolute; top:50%; right:14px; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%;
+    background:#151a2e;
+    box-shadow:0 0 0 1.5px rgba(120,150,255,.25);
+  }
+  .status-bar{
+    height:48px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    padding:0 26px 8px;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--cream);
+    flex-shrink:0;
+  }
+  .status-icons{display:flex; gap:5px; align-items:center;}
+
+  /* ---- app header ---- */
+  .app-header{
+    padding:2px 20px 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-shrink:0;
+  }
+  .brand{display:flex; flex-direction:column; line-height:1;}
+  .brand .word{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:21px;
+    color:var(--cream);
+  }
+  .brand .word span{color:var(--orange);}
+  .brand .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:8.5px;
+    letter-spacing:.16em;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .avatar-badge{
+    position:relative;
+    width:38px; height:38px;
+  }
+  .avatar-badge img, .avatar-badge .av{
+    width:38px; height:38px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#FF8A4C,#E85A0C);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2'; font-weight:700; font-size:15px; color:#fff;
+    border:2px solid var(--panel-2);
+  }
+  .avatar-badge .check{
+    position:absolute; bottom:-2px; right:-2px;
+    width:15px; height:15px; border-radius:50%;
+    background:var(--green);
+    border:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .header-right{ display:flex; align-items:center; gap:12px; }
+  .bell-btn{
+    position:relative;
+    width:38px; height:38px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; flex-shrink:0;
+  }
+  .bell-dot{
+    position:absolute; top:8px; right:9px;
+    width:8px; height:8px; border-radius:50%;
+    background:var(--orange); border:2px solid var(--ink);
+  }
+
+  /* ---- notifications ---- */
+  .notif-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:2px 0 16px;
+  }
+  .back-row{ display:flex; align-items:center; gap:10px; }
+  .back-btn{
+    width:32px; height:32px; border-radius:50%;
+    background:var(--panel); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .mark-read{
+    font-size:11.5px; font-weight:700; color:var(--orange); cursor:pointer;
+  }
+  .notif-group-label{
+    font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--muted); margin:16px 0 8px;
+  }
+  .notif-group-label:first-of-type{ margin-top:0; }
+  .notif-item{
+    display:flex; gap:12px; padding:13px 4px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .notif-item:last-child{ border-bottom:none; }
+  .notif-ic{
+    width:36px; height:36px; border-radius:10px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .notif-ic.job{ background:var(--orange-soft); }
+  .notif-ic.status{ background:var(--green-soft); }
+  .notif-ic.doc{ background:var(--amber-soft); }
+  .notif-ic.msg{ background:#2A2A63; }
+  .notif-body{ flex:1; min-width:0; }
+  .notif-title{ font-size:13.5px; font-weight:600; color:var(--cream); line-height:1.35; }
+  .notif-title b{ font-weight:700; }
+  .notif-time{ font-size:11px; color:var(--muted); margin-top:3px; }
+  .notif-unread{
+    width:8px; height:8px; border-radius:50%; background:var(--orange);
+    flex-shrink:0; margin-top:5px;
+  }
+  .notif-item.read .notif-title{ color:var(--muted); }
+  .notif-item.read .notif-unread{ background:transparent; }
+
+  /* ---- screens ---- */
+  .screens{ flex:1; position:relative; overflow:hidden; }
+  .screen{
+    position:absolute; inset:0;
+    padding:4px 20px 100px;
+    overflow-y:auto;
+    display:none;
+    animation:fade .28s ease;
+  }
+  .screen.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .screen::-webkit-scrollbar{ display:none; }
+
+  h1.page-title{
+    font-family:'Baloo 2'; font-weight:700;
+    font-size:24px; color:var(--cream);
+    margin-bottom:2px;
+  }
+  .page-sub{
+    font-size:13px; color:var(--muted); margin-bottom:18px;
+  }
+
+  /* ---- search / jobs ---- */
+  .search-row{
+    display:flex; gap:8px; margin-bottom:12px;
+  }
+  .search-box{
+    flex:1;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 14px;
+    display:flex; align-items:center; gap:8px;
+    font-size:14px; color:var(--muted);
+  }
+  .loc-pill{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 14px;
+    display:flex; align-items:center; gap:6px;
+    font-size:13px; color:var(--cream); white-space:nowrap;
+  }
+  .chips{ display:flex; gap:8px; overflow-x:auto; padding-bottom:14px; margin-bottom:2px; }
+  .chips::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex-shrink:0;
+    padding:8px 14px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    font-size:12.5px; font-weight:600; color:var(--muted);
+    cursor:pointer; white-space:nowrap;
+  }
+  .chip.on{ background:var(--orange); border-color:var(--orange); color:#fff; }
+
+  .job-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:16px;
+    margin-bottom:12px;
+  }
+  .job-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;}
+  .job-title{ font-family:'Baloo 2'; font-weight:600; font-size:16.5px; color:var(--cream); }
+  .job-employer{ font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .fit-badge{
+    background:var(--green-soft); color:var(--green);
+    font-size:11px; font-weight:700; padding:4px 9px; border-radius:8px;
+    font-family:'JetBrains Mono',monospace; flex-shrink:0;
+  }
+  .tag-row{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .tag{
+    font-size:11px; font-weight:600; color:var(--cream);
+    background:var(--panel-2); border:1px solid var(--line);
+    padding:4px 9px; border-radius:8px;
+  }
+  .btn-apply{
+    width:100%; padding:11px; border:none; border-radius:11px;
+    background:var(--orange); color:#fff; font-weight:700; font-size:13.5px;
+    font-family:'Inter'; cursor:pointer;
+  }
+
+  /* ---- profile ---- */
+  .id-card{
+    background:linear-gradient(160deg,#1B1B22,#101014);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .id-card:before{
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(115deg, rgba(255,106,31,.05) 0 2px, transparent 2px 26px);
+  }
+  .id-top{ display:flex; gap:12px; align-items:center; position:relative; }
+  .id-av{
+    width:56px; height:56px; border-radius:16px;
+    background:linear-gradient(135deg,#FF8A4C,#E85A0C);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2'; font-weight:700; font-size:20px; color:#fff;
+  }
+  .id-name{ font-family:'Baloo 2'; font-weight:700; font-size:19px; color:var(--cream); }
+  .id-role{ font-size:12.5px; color:var(--muted); margin-top:1px;}
+  .badge-row{ display:flex; gap:6px; margin-top:14px; position:relative; flex-wrap:wrap;}
+  .vbadge{
+    display:flex; align-items:center; gap:5px;
+    background:var(--green-soft); color:var(--green);
+    font-size:11px; font-weight:700; padding:5px 9px; border-radius:8px;
+  }
+  .strength{ margin-top:16px; position:relative; }
+  .strength-top{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-bottom:6px;}
+  .bar-track{ height:7px; background:var(--panel-2); border-radius:99px; overflow:hidden;}
+  .bar-fill{ height:100%; width:92%; background:linear-gradient(90deg,var(--orange),#FFB27A); border-radius:99px;}
+
+  .sec-row{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:14px 16px; margin-bottom:10px; cursor:pointer;
+  }
+  .sec-label{ font-weight:600; font-size:14px; color:var(--cream); }
+  .sec-meta{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+  .chev{ color:var(--muted); font-size:16px; }
+
+  /* ---- documents ---- */
+  .doc-toolbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .add-btn{
+    display:flex; align-items:center; gap:6px;
+    background:var(--orange); color:#fff; border:none;
+    padding:9px 14px; border-radius:11px; font-weight:700; font-size:12.5px;
+  }
+  .folder-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .folder{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:14px; display:flex; flex-direction:column; gap:10px;
+  }
+  .folder-ic{
+    width:34px; height:34px; border-radius:10px;
+    background:var(--panel-2); display:flex; align-items:center; justify-content:center;
+  }
+  .folder-name{ font-weight:600; font-size:13.5px; color:var(--cream); }
+  .folder-count{ font-size:11px; color:var(--muted); }
+  .status-chip{
+    align-self:flex-start; font-size:10.5px; font-weight:700;
+    padding:4px 8px; border-radius:7px; margin-top:2px;
+  }
+  .status-chip.verified{ background:var(--green-soft); color:var(--green); }
+  .status-chip.pending{ background:var(--amber-soft); color:var(--amber); }
+  .status-chip.action{ background:var(--red-soft); color:var(--red); }
+
+  /* ---- availability ---- */
+  .avail-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:22px;
+    padding:26px 20px; text-align:center; margin-bottom:20px;
+  }
+  .avail-status-dot{
+    width:10px; height:10px; border-radius:50%; background:var(--green);
+    display:inline-block; margin-right:6px; box-shadow:0 0 0 4px var(--green-soft);
+  }
+  .avail-headline{ font-family:'Baloo 2'; font-weight:700; font-size:20px; margin:14px 0 6px; color:var(--cream); }
+  .avail-sub{ font-size:12.5px; color:var(--muted); margin-bottom:22px; line-height:1.5;}
+  .toggle-wrap{ display:flex; justify-content:center; }
+  .yn-toggle{
+    display:flex; background:var(--panel-2); border-radius:16px; padding:5px; width:220px;
+  }
+  .yn-opt{
+    flex:1; text-align:center; padding:12px 0; border-radius:12px;
+    font-weight:700; font-size:14px; color:var(--muted); cursor:pointer; transition:.2s;
+  }
+  .yn-opt.active.yes{ background:var(--green); color:#08130E; }
+  .yn-opt.active.no{ background:var(--panel); color:var(--cream); border:1px solid var(--line); }
+
+  .week-title{ font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--muted); text-transform:uppercase; margin-bottom:10px; }
+  .week-row{ display:flex; gap:6px; margin-bottom:20px; }
+  .day{
+    flex:1; aspect-ratio:1; border-radius:12px; background:var(--panel);
+    border:1px solid var(--line); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:2px; cursor:pointer;
+  }
+  .day.on{ background:var(--orange-soft); border-color:var(--orange); }
+  .day .d{ font-size:11px; color:var(--muted); font-weight:700; }
+  .day.on .d{ color:var(--orange); }
+  .day .dot{ width:5px; height:5px; border-radius:50%; background:transparent; }
+  .day.on .dot{ background:var(--orange); }
+
+  .hours-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px;
+  }
+  .hours-row{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .hours-row:last-child{ border-bottom:none; }
+  .hours-label{ color:var(--muted); }
+  .hours-val{ color:var(--cream); font-weight:600; }
+
+  /* ---- share ---- */
+  .qr-card{
+    background:var(--cream); border-radius:20px; padding:22px;
+    display:flex; flex-direction:column; align-items:center; margin-bottom:18px;
+  }
+  .qr-box{
+    width:150px; height:150px; border-radius:12px;
+    background:
+      repeating-linear-gradient(90deg, var(--ink) 0 8px, transparent 8px 16px),
+      repeating-linear-gradient(0deg, var(--ink) 0 8px, transparent 8px 16px);
+    background-blend-mode:multiply;
+    background-color:#fff;
+    opacity:.88;
+  }
+  .qr-cap{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--ink); margin-top:12px; letter-spacing:.05em;}
+
+  .link-row{
+    display:flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; margin-bottom:18px;
+  }
+  .link-text{ flex:1; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .copy-btn{
+    background:var(--orange); color:#fff; border:none; border-radius:9px;
+    padding:8px 12px; font-size:11.5px; font-weight:700; cursor:pointer; flex-shrink:0;
+  }
+  .copy-btn.copied{ background:var(--green); }
+
+  .share-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px; }
+  .share-opt{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:14px 0; display:flex; flex-direction:column; align-items:center; gap:6px;
+    font-size:10.5px; color:var(--muted); font-weight:600;
+  }
+  .share-ic{ width:30px; height:30px; border-radius:9px; background:var(--panel-2); display:flex; align-items:center; justify-content:center; }
+
+  .flip-note{ font-size:12px; color:var(--muted); text-align:center; margin-bottom:10px; }
+  .mini-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:16px; display:flex; align-items:center; gap:12px;
+  }
+  .mini-av{ width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#FF8A4C,#E85A0C); flex-shrink:0;}
+  .mini-line1{ font-weight:700; font-size:14px; color:var(--cream); }
+  .mini-line2{ font-size:11.5px; color:var(--green); font-weight:600; margin-top:2px;}
+
+  /* ---- bottom nav ---- */
+  .tabbar{
+    position:absolute; bottom:0; left:0; right:0;
+    height:88px;
+    background:rgba(23,23,29,.92);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    display:flex; align-items:flex-start; justify-content:space-around;
+    padding-top:10px;
+    z-index:40;
+  }
+  .tab-btn{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:none; border:none; cursor:pointer;
+    color:var(--muted); font-family:'Inter'; font-size:10px; font-weight:600;
+    width:60px;
+  }
+  .tab-btn svg{ width:22px; height:22px; }
+  .tab-btn.active{ color:var(--orange); }
+  .tab-btn .ic-wrap{
+    width:38px; height:26px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .tab-btn.active .ic-wrap{ background:var(--orange-soft); }
+
+  .home-ind{
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+    width:120px; height:4px; border-radius:99px; background:#fff; opacity:.5; z-index:60;
+  }
+
+  @media (max-width:430px){
+    body{ padding:0; }
+    .phone-shell{ padding:0; border-radius:0; box-shadow:none; background:none; }
+    .side-btn{ display:none; }
+    .phone{ width:100vw; height:100vh; border-radius:0; border:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="stage-label">getpassport.ai — worker app prototype</div>
+  <div class="phone-shell">
+    <div class="side-btn btn-mute"></div>
+    <div class="side-btn btn-vol-up"></div>
+    <div class="side-btn btn-vol-down"></div>
+    <div class="side-btn btn-power"></div>
+  <div class="phone">
+    <div class="notch"></div>
+
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="0.5" fill="#F7F1E8"/><rect x="5" y="4.5" width="3" height="7.5" rx="0.5" fill="#F7F1E8"/><rect x="10" y="2" width="3" height="10" rx="0.5" fill="#F7F1E8"/><rect x="15" y="0" width="3" height="12" rx="0.5" fill="#F7F1E8"/></svg>
+        <svg width="22" height="12" viewBox="0 0 22 12" fill="none"><rect x="0.5" y="0.5" width="19" height="11" rx="2.5" stroke="#F7F1E8" opacity=".6"/><rect x="2" y="2" width="14" height="8" rx="1.3" fill="#F7F1E8"/><rect x="20.5" y="4" width="1.5" height="4" rx="0.7" fill="#F7F1E8" opacity=".6"/></svg>
+      </div>
+    </div>
+
+    <div class="app-header">
+      <div class="brand">
+        <div class="word">cleo<span>.</span></div>
+        <div class="tag">THE WORK PASSPORT</div>
+      </div>
+      <div class="header-right">
+        <div class="bell-btn" onclick="openNotifications()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M18 16v-5a6 6 0 0 0-5-5.92V4a1 1 0 0 0-2 0v1.08A6 6 0 0 0 6 11v5l-1.7 1.7a1 1 0 0 0 .7 1.71h14a1 1 0 0 0 .7-1.71L18 16Z" stroke="#F7F1E8" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0" stroke="#F7F1E8" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <div class="bell-dot" id="bellDot"></div>
+        </div>
+        <div class="avatar-badge">
+          <div class="av">MS</div>
+          <div class="check">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#08130E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screens">
+
+      <!-- 1. JOBS -->
+      <div class="screen active" id="screen-jobs">
+        <h1 class="page-title">Find work near you</h1>
+        <div class="page-sub">Hi Maria — 6 new matches today</div>
+
+        <div class="search-row">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#9A96A8" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="#9A96A8" stroke-width="2" stroke-linecap="round"/></svg>
+            Job title or keyword
+          </div>
+          <div class="loc-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.58 7-12.5A7 7 0 0 0 5 9.5C5 14.42 12 22 12 22Z" stroke="#F7F1E8" stroke-width="2"/><circle cx="12" cy="9.5" r="2.3" stroke="#F7F1E8" stroke-width="2"/></svg>
+            5 mi
+          </div>
+        </div>
+
+        <div class="chips">
+          <div class="chip on">All</div>
+          <div class="chip">Security</div>
+          <div class="chip">Warehouse</div>
+          <div class="chip">Healthcare</div>
+          <div class="chip">Retail</div>
+          <div class="chip">Hospitality</div>
+        </div>
+
+        <div class="job-card">
+          <div class="job-top">
+            <div>
+              <div class="job-title">Overnight Security Officer</div>
+              <div class="job-employer">Sinai Residences · 1.4 mi</div>
+            </div>
+            <div class="fit-badge">96 FIT</div>
+          </div>
+          <div class="tag-row">
+            <div class="tag">Full-time</div>
+            <div class="tag">$22–24/hr</div>
+            <div class="tag">Night shift</div>
+          </div>
+          <button class="btn-apply" onclick="location.href='application-confirmation.html'">Apply with Passport</button>
+        </div>
+
+        <div class="job-card">
+          <div class="job-top">
+            <div>
+              <div class="job-title">Warehouse Associate</div>
+              <div class="job-employer">Cafua Management · 2.1 mi</div>
+            </div>
+            <div class="fit-badge">88 FIT</div>
+          </div>
+          <div class="tag-row">
+            <div class="tag">Full-time</div>
+            <div class="tag">$19–21/hr</div>
+            <div class="tag">Day shift</div>
+          </div>
+          <button class="btn-apply" onclick="location.href='application-confirmation.html'">Apply with Passport</button>
+        </div>
+
+        <div class="job-card">
+          <div class="job-top">
+            <div>
+              <div class="job-title">Barista</div>
+              <div class="job-employer">Caffè Nero · 0.6 mi</div>
+            </div>
+            <div class="fit-badge">91 FIT</div>
+          </div>
+          <div class="tag-row">
+            <div class="tag">Part-time</div>
+            <div class="tag">$17–19/hr</div>
+            <div class="tag">Flexible</div>
+          </div>
+          <button class="btn-apply" onclick="location.href='application-confirmation.html'">Apply with Passport</button>
+        </div>
+      </div>
+
+      <!-- 2. PROFILE -->
+      <div class="screen" id="screen-profile">
+        <h1 class="page-title">Your Passport</h1>
+        <div class="page-sub">Verified once, reused everywhere</div>
+
+        <div class="id-card">
+          <div class="id-top">
+            <div class="id-av">MS</div>
+            <div>
+              <div class="id-name">Maria Santos</div>
+              <div class="id-role">Security · Hospitality</div>
+            </div>
+          </div>
+          <div class="badge-row">
+            <div class="vbadge">✓ Identity</div>
+            <div class="vbadge">✓ Background</div>
+            <div class="vbadge">✓ I-9 / E-Verify</div>
+          </div>
+          <div class="strength">
+            <div class="strength-top"><span>Profile strength</span><span>92%</span></div>
+            <div class="bar-track"><div class="bar-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="sec-row">
+          <div><div class="sec-label">Experience</div><div class="sec-meta">4 roles · 3 years</div></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="sec-row">
+          <div><div class="sec-label">Skills & certifications</div><div class="sec-meta">7 verified</div></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="sec-row">
+          <div><div class="sec-label">References</div><div class="sec-meta">2 confirmed</div></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="sec-row">
+          <div><div class="sec-label">Edit profile details</div><div class="sec-meta">Name, contact, preferences</div></div>
+          <div class="chev">›</div>
+        </div>
+      </div>
+
+      <!-- 3. DOCUMENTS -->
+      <div class="screen" id="screen-docs">
+        <div class="doc-toolbar">
+          <div>
+            <h1 class="page-title" style="margin-bottom:2px;">Documents</h1>
+            <div class="page-sub" style="margin-bottom:0;">5 folders · 12 files</div>
+          </div>
+          <button class="add-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+            Add
+          </button>
+        </div>
+
+        <div class="folder-grid">
+          <div class="folder">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#FF6A1F" stroke-width="1.7"/></svg>
+            </div>
+            <div>
+              <div class="folder-name">Identity</div>
+              <div class="folder-count">2 files</div>
+            </div>
+            <div class="status-chip verified">Verified</div>
+          </div>
+
+          <div class="folder">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#FF6A1F" stroke-width="1.7"/></svg>
+            </div>
+            <div>
+              <div class="folder-name">Certifications</div>
+              <div class="folder-count">3 files</div>
+            </div>
+            <div class="status-chip verified">Verified</div>
+          </div>
+
+          <div class="folder">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#FF6A1F" stroke-width="1.7"/></svg>
+            </div>
+            <div>
+              <div class="folder-name">Work history</div>
+              <div class="folder-count">4 files</div>
+            </div>
+            <div class="status-chip verified">Verified</div>
+          </div>
+
+          <div class="folder">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#E8A93B" stroke-width="1.7"/></svg>
+            </div>
+            <div>
+              <div class="folder-name">Drug screening</div>
+              <div class="folder-count">Requested by Sinai</div>
+            </div>
+            <div class="status-chip pending">Pending</div>
+          </div>
+
+          <div class="folder">
+            <div class="folder-ic">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5h5l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="#E85D5D" stroke-width="1.7"/></svg>
+            </div>
+            <div>
+              <div class="folder-name">Licenses</div>
+              <div class="folder-count">Expiring soon</div>
+            </div>
+            <div class="status-chip action">Update</div>
+          </div>
+
+          <div class="folder" style="align-items:center; justify-content:center; border-style:dashed;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#9A96A8" stroke-width="2" stroke-linecap="round"/></svg>
+            <div class="folder-count" style="text-align:center;">New folder</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. AVAILABILITY -->
+      <div class="screen" id="screen-avail">
+        <h1 class="page-title">Availability</h1>
+        <div class="page-sub">Let employers know when you can start</div>
+
+        <div class="avail-card">
+          <div><span class="avail-status-dot" id="avail-dot"></span><span style="font-size:11.5px; color:var(--muted); font-weight:600;">LIVE ON YOUR PASSPORT</span></div>
+          <div class="avail-headline" id="avail-headline">You're available now</div>
+          <div class="avail-sub" id="avail-sub">Employers searching nearby can see you're ready to work and reach out directly.</div>
+          <div class="toggle-wrap">
+            <div class="yn-toggle">
+              <div class="yn-opt active yes" id="opt-yes" onclick="setAvail(true)">Yes</div>
+              <div class="yn-opt" id="opt-no" onclick="setAvail(false)">No</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="week-title">This week</div>
+        <div class="week-row" id="week-row">
+          <div class="day on"><div class="d">M</div><div class="dot"></div></div>
+          <div class="day on"><div class="d">T</div><div class="dot"></div></div>
+          <div class="day"><div class="d">W</div><div class="dot"></div></div>
+          <div class="day on"><div class="d">T</div><div class="dot"></div></div>
+          <div class="day on"><div class="d">F</div><div class="dot"></div></div>
+          <div class="day on"><div class="d">S</div><div class="dot"></div></div>
+          <div class="day"><div class="d">S</div><div class="dot"></div></div>
+        </div>
+
+        <div class="hours-card">
+          <div class="hours-row"><span class="hours-label">Preferred shift</span><span class="hours-val">Nights</span></div>
+          <div class="hours-row"><span class="hours-label">Hours / week</span><span class="hours-val">30–40</span></div>
+          <div class="hours-row"><span class="hours-label">Can start</span><span class="hours-val">Immediately</span></div>
+        </div>
+      </div>
+
+      <!-- 5. SHARE -->
+      <div class="screen" id="screen-share">
+        <h1 class="page-title">Share your Passport</h1>
+        <div class="page-sub">One verified profile, works everywhere</div>
+
+        <div class="qr-card">
+          <div class="qr-box"></div>
+          <div class="qr-cap">SCAN TO VIEW MARIA'S PASSPORT</div>
+        </div>
+
+        <div class="link-row">
+          <div class="link-text">getpassport.ai/p/maria-santos-8f2</div>
+          <button class="copy-btn" id="copyBtn" onclick="copyLink()">Copy</button>
+        </div>
+
+        <div class="share-grid">
+          <div class="share-opt">
+            <div class="share-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L4 20l1-4.6A8.5 8.5 0 1 1 21 11.5Z" stroke="#F7F1E8" stroke-width="1.7"/></svg></div>
+            Message
+          </div>
+          <div class="share-opt">
+            <div class="share-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" stroke="#F7F1E8" stroke-width="1.7"/><path d="M4 6l8 7 8-7" stroke="#F7F1E8" stroke-width="1.7"/></svg></div>
+            Email
+          </div>
+          <div class="share-opt">
+            <div class="share-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#F7F1E8" stroke-width="1.7"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#F7F1E8" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            Resume
+          </div>
+          <div class="share-opt">
+            <div class="share-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#F7F1E8" stroke-width="1.7"/><path d="M8 10c1-1.5 2.5-2 4-2s3 .5 4 2M9 15c1 1 2 1.3 3 1.3s2-.3 3-1.3" stroke="#F7F1E8" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+            More
+          </div>
+        </div>
+
+        <div class="flip-note">What employers see when you share</div>
+        <div class="mini-card">
+          <div class="mini-av"></div>
+          <div>
+            <div class="mini-line1">Maria Santos</div>
+            <div class="mini-line2">✓ Ready to schedule · No re-screening needed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. NOTIFICATIONS -->
+      <div class="screen" id="screen-notifications">
+        <div class="notif-header">
+          <div class="back-row">
+            <div class="back-btn" onclick="closeNotifications()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="#F7F1E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h1 class="page-title" style="font-size:20px;">Notifications</h1>
+          </div>
+          <div class="mark-read" onclick="markAllRead()">Mark all read</div>
+        </div>
+
+        <div class="notif-group-label">New</div>
+
+        <div class="notif-item" data-unread="1">
+          <div class="notif-ic job">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#FF6A1F" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="#FF6A1F" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div class="notif-body">
+            <div class="notif-title"><b>New match:</b> Overnight Security Officer at Sinai Residences — 96 FIT</div>
+            <div class="notif-time">12 minutes ago</div>
+          </div>
+          <div class="notif-unread"></div>
+        </div>
+
+        <div class="notif-item" data-unread="1">
+          <div class="notif-ic msg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L4 20l1-4.6A8.5 8.5 0 1 1 21 11.5Z" stroke="#B9B4FF" stroke-width="1.8"/></svg>
+          </div>
+          <div class="notif-body">
+            <div class="notif-title"><b>Cafua Management</b> messaged you about the Warehouse Associate role</div>
+            <div class="notif-time">1 hour ago</div>
+          </div>
+          <div class="notif-unread"></div>
+        </div>
+
+        <div class="notif-item" data-unread="1">
+          <div class="notif-ic doc">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="#E8A93B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="notif-body">
+            <div class="notif-title">Your <b>Security License</b> expires in 14 days — renew to stay eligible</div>
+            <div class="notif-time">Today, 8:02 AM</div>
+          </div>
+          <div class="notif-unread"></div>
+        </div>
+
+        <div class="notif-group-label">Earlier</div>
+
+        <div class="notif-item read">
+          <div class="notif-ic status">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#0E9F6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="notif-body">
+            <div class="notif-title">Sinai Residences moved your application to <b>Interview scheduled</b></div>
+            <div class="notif-time">Yesterday</div>
+          </div>
+          <div class="notif-unread"></div>
+        </div>
+
+        <div class="notif-item read">
+          <div class="notif-ic status">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#0E9F6E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="notif-body">
+            <div class="notif-title">Your identity verification was <b>confirmed</b> — Passport updated</div>
+            <div class="notif-time">3 days ago</div>
+          </div>
+          <div class="notif-unread"></div>
+        </div>
+
+        <div class="notif-item read">
+          <div class="notif-ic job">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#FF6A1F" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="#FF6A1F" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div class="notif-body">
+            <div class="notif-title">3 new jobs posted near you this week</div>
+            <div class="notif-time">5 days ago</div>
+          </div>
+          <div class="notif-unread"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tabbar">
+      <button class="tab-btn active" data-tab="jobs" onclick="showTab('jobs')">
+        <div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg></div>
+        Jobs
+      </button>
+      <button class="tab-btn" data-tab="profile" onclick="showTab('profile')">
+        <div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M6 17c.5-2 2-3 3-3s2.5 1 3 3M14 9h5M14 13h5" stroke-linecap="round"/></svg></div>
+        Profile
+      </button>
+      <button class="tab-btn" data-tab="docs" onclick="showTab('docs')">
+        <div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/></svg></div>
+        Documents
+      </button>
+      <button class="tab-btn" data-tab="avail" onclick="showTab('avail')">
+        <div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        Available
+      </button>
+      <button class="tab-btn" data-tab="share" onclick="showTab('share')">
+        <div class="ic-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" stroke-linecap="round"/></svg></div>
+        Share
+      </button>
+    </div>
+
+    <div class="home-ind"></div>
+  </div>
+  </div>
+</div>
+
+<script>
+  let lastTab = 'jobs';
+
+  function openNotifications(){
+    const activeBtn = document.querySelector('.tab-btn.active');
+    if(activeBtn) lastTab = activeBtn.getAttribute('data-tab');
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-notifications').classList.add('active');
+    document.querySelector('.tabbar').style.display = 'none';
+  }
+
+  function closeNotifications(){
+    document.querySelector('.tabbar').style.display = 'flex';
+    showTab(lastTab);
+  }
+
+  function markAllRead(){
+    document.querySelectorAll('.notif-item').forEach(i => i.classList.add('read'));
+    document.getElementById('bellDot').style.display = 'none';
+  }
+
+  function showTab(name){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.tab-btn[data-tab="' + name + '"]').classList.add('active');
+  }
+
+  document.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+    });
+  });
+
+  function setAvail(isYes){
+    const yes = document.getElementById('opt-yes');
+    const no = document.getElementById('opt-no');
+    const dot = document.getElementById('avail-dot');
+    const headline = document.getElementById('avail-headline');
+    const sub = document.getElementById('avail-sub');
+    if(isYes){
+      yes.classList.add('active','yes'); no.classList.remove('active','no');
+      dot.style.background = '#0E9F6E'; dot.style.boxShadow = '0 0 0 4px #0E9F6E22';
+      headline.textContent = "You're available now";
+      sub.textContent = "Employers searching nearby can see you're ready to work and reach out directly.";
+    } else {
+      no.classList.add('active','no'); yes.classList.remove('active','yes');
+      dot.style.background = '#9A96A8'; dot.style.boxShadow = '0 0 0 4px #9A96A822';
+      headline.textContent = "You're set to unavailable";
+      sub.textContent = "You won't appear in nearby searches until you switch this back on.";
+    }
+  }
+
+  document.querySelectorAll('.day').forEach(d => {
+    d.addEventListener('click', () => d.classList.toggle('on'));
+  });
+
+  function copyLink(){
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1400);
+  }
+</script>
+
+</body>
+</html>
